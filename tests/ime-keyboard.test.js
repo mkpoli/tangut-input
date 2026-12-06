@@ -136,3 +136,88 @@ describe('bubbling shortcuts', () => {
     expect(calls).toEqual(['close'])
   })
 })
+
+describe('Cangjie caret navigation', () => {
+  test('ArrowLeft and ArrowRight leave caret movement to the input', () => {
+    const { sandbox, calls } = fixture('../app/pages/Cangjie.svelte', 'keys')
+    sandbox.active = 0
+    for (const key of ['ArrowLeft', 'ArrowRight']) {
+      const event = keyEvent(key)
+      sandbox.handler(event)
+      expect(event.defaultPrevented).toBe(false)
+      expect(sandbox.active).toBe(0)
+      expect(calls).toHaveLength(0)
+    }
+  })
+
+  test('Shift-modified keys leave selection to the input', () => {
+    const { sandbox, calls } = fixture('../app/pages/Cangjie.svelte', 'keys')
+    sandbox.active = 0
+    const event = keyEvent('ArrowDown', { shiftKey: true })
+    sandbox.handler(event)
+    expect(event.defaultPrevented).toBe(false)
+    expect(sandbox.active).toBe(0)
+    expect(calls).toHaveLength(0)
+  })
+
+  test('ArrowDown and ArrowUp move candidate highlight while PageDown and PageUp turn pages', () => {
+    const { sandbox, calls } = fixture('../app/pages/Cangjie.svelte', 'keys')
+    sandbox.active = 0
+    const down = keyEvent('ArrowDown')
+    sandbox.handler(down)
+    expect(down.defaultPrevented).toBe(true)
+    expect(sandbox.active).toBe(1)
+
+    const up = keyEvent('ArrowUp')
+    sandbox.handler(up)
+    expect(up.defaultPrevented).toBe(true)
+    expect(sandbox.active).toBe(0)
+
+    const next = keyEvent('PageDown')
+    sandbox.handler(next)
+    expect(next.defaultPrevented).toBe(true)
+    expect(calls).toEqual([[1]])
+  })
+})
+
+describe('standalone MiniIme Escape', () => {
+  test('always mode clears query and restores focus to the input without closing', () => {
+    const { sandbox } = fixture('../app/ui/MiniIme.svelte', 'close')
+    let boxFocused = 0
+    let triggerFocused = 0
+    Object.assign(sandbox, {
+      always: true,
+      open: false,
+      query: 'water',
+      active: 2,
+      box: { focus() { boxFocused++ } },
+      trigger: { focus() { triggerFocused++ } },
+    })
+    sandbox.handler()
+    expect(sandbox.open).toBe(false)
+    expect(sandbox.query).toBe('')
+    expect(sandbox.active).toBe(0)
+    expect(boxFocused).toBe(1)
+    expect(triggerFocused).toBe(0)
+  })
+
+  test('popover mode closes and restores focus to the trigger', () => {
+    const { sandbox } = fixture('../app/ui/MiniIme.svelte', 'close')
+    let boxFocused = 0
+    let triggerFocused = 0
+    Object.assign(sandbox, {
+      always: false,
+      open: true,
+      query: 'water',
+      active: 2,
+      box: { focus() { boxFocused++ } },
+      trigger: { focus() { triggerFocused++ } },
+    })
+    sandbox.handler()
+    expect(sandbox.open).toBe(false)
+    expect(sandbox.query).toBe('water')
+    expect(sandbox.active).toBe(0)
+    expect(boxFocused).toBe(0)
+    expect(triggerFocused).toBe(1)
+  })
+})

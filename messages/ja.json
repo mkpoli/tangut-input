@@ -104,7 +104,7 @@
   "cangjie.placeholder": "コードを入力、例：msbu",
   "cangjie.none": "該当するコードなし",
   "cangjie.noCode": "{code}で始まるコードはありません。一字消して別のキーを試してください。先が続かないキーは薄く表示されます。",
-  "cangjie.keys": "<kbd>Space</kbd>または<kbd>1</kbd>–<kbd>9</kbd>で候補を本文に追加 · <kbd>←</kbd><kbd>→</kbd>で選択 · <kbd>↑</kbd><kbd>↓</kbd>でページ切替 · <kbd>Esc</kbd>で消去 · 空欄で<kbd>⌫</kbd>を押すと本文から削除",
+  "cangjie.keys": "<kbd>Space</kbd>または<kbd>1</kbd>–<kbd>9</kbd>で候補を本文に追加 · <kbd>↑</kbd><kbd>↓</kbd>で選択 · <kbd>Page Up</kbd>／<kbd>Page Down</kbd>でページ切替 · <kbd>Esc</kbd>で消去 · 空欄で<kbd>⌫</kbd>を押すと本文から削除",
   "cangjie.keysLabel": "キーボードと字根表",
   "cangjie.keysTitle": "キー",
   "cangjie.keysHint": "各キーと対応する字形。薄いキーは続くコードがありません。",

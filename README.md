@@ -5,8 +5,8 @@ it into your text. <https://tangut.mkpo.li/>
 
 ## Finding a character
 
-- **Find**: one box for anything. Pasted Tangut is listed character by character with meanings and
-  readings; Latin letters are tried as a Cangjie code, a reading and a meaning at once; `U+17…`
+- **Find**: one box for anything. Pasted Tangut lists each character once, in order, with meanings
+  and readings; Latin letters are tried as a Cangjie code, a reading and a meaning at once; `U+17…`
   lists code points, and `L0009`, `L55.172`, `M202-84B2`, `XXZT-A-764F`, `U+F5C0` or `U+F02BB` open the character a
   number, legacy code, Tibetan Set A code or Tangut PUA variant names, including the 23 codes
   without an encoded base. Tangut components also answer to their Japanese shape names, such as

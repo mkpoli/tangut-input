@@ -104,7 +104,7 @@
   "cangjie.placeholder": "輸入編碼，如msbu",
   "cangjie.none": "無此開頭的編碼",
   "cangjie.noCode": "沒有以{code}開頭的編碼。請退格並嘗試其他字母；後續無編碼的鍵會變暗。",
-  "cangjie.keys": "<kbd>Space</kbd>或<kbd>1</kbd>–<kbd>9</kbd>將候選字加入正文 · <kbd>←</kbd><kbd>→</kbd>移動高亮 · <kbd>↑</kbd><kbd>↓</kbd>翻頁 · <kbd>Esc</kbd>清空 · 輸入框為空時按<kbd>⌫</kbd>刪除正文字元",
+  "cangjie.keys": "<kbd>Space</kbd>或<kbd>1</kbd>–<kbd>9</kbd>將候選字加入正文 · <kbd>↑</kbd><kbd>↓</kbd>移動高亮 · <kbd>Page Up</kbd>／<kbd>Page Down</kbd>翻頁 · <kbd>Esc</kbd>清空 · 輸入框為空時按<kbd>⌫</kbd>刪除正文字元",
   "cangjie.keysLabel": "鍵盤與字根表",
   "cangjie.keysTitle": "鍵位",
   "cangjie.keysHint": "各鍵及其所代表的字形。變暗的鍵表示後續無編碼。",

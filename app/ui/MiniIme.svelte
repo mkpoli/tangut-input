@@ -17,7 +17,7 @@
   let { align = 'end', always = false, strokes = /** @type {[number, number][][] | null} */ (null) } = $props()
 
   const id = $props.id()
-  let open = $state(always)
+  let open = $state(false)
   let query = $state('')
   let active = $state(0)
   /** @type {HTMLButtonElement | null} */
@@ -119,6 +119,12 @@
 
   /** @param {boolean} [restore] */
   function close(restore = true) {
+    if (always) {
+      query = ''
+      active = 0
+      if (restore) box?.focus()
+      return
+    }
     open = false
     active = 0
     if (restore) trigger?.focus()
@@ -164,7 +170,7 @@
   }
 
   $effect(() => {
-    if (!open) return
+    if (always || !open) return
     addEventListener('pointerdown', outside)
     return () => removeEventListener('pointerdown', outside)
   })
@@ -178,8 +184,8 @@
     <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="5" width="16" height="10" rx="2"/><path d="M5 9h1M8 9h1M11 9h1M14 9h1M5 12h10" stroke-linecap="round"/></g></svg>
   </button>
   {/if}
-  {#if open}
-    <div class="panel ui-menu" class:start={align === 'start'} role="dialog" aria-label={t('ime.label')}>
+  {#if always || open}
+    <div class="panel ui-menu" class:start={align === 'start'} role={always ? 'group' : 'dialog'} aria-label={t('ime.label')}>
       <input class="ui-input" data-size="sm" bind:this={box} bind:value={query} onkeydown={keys}
         role="combobox" aria-label={t('ime.label')} aria-autocomplete="list" aria-expanded={!!hits.length}
         aria-controls={hits.length ? `${id}-hits` : undefined}
