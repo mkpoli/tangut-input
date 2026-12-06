@@ -77,8 +77,16 @@ and its proposals there are not worth having.
     bun run key:sheet <character> <initial> cache/zzz/<character>.png
     # key the band into cache/zzz/cells-<canvas>b<band>.tsv
     uv run scripts/check_cells.py cache/zzz/cells-<canvas>b<band>.tsv
-    uv run scripts/key_zzz_readings.py --cells cache/zzz/cells-<canvas>b<band>.tsv --write
+    uv run scripts/key_zzz_readings.py \
+        --cells data/readings/cells/c<canvas>b1.tsv \
+        --cells cache/zzz/cells-<canvas>b<band>.tsv
     uv run scripts/build_tangut_entries.py
     bun run verify
+
+The merge replaces every row the canvas has, so repeat `--cells` once per existing export of that
+canvas alongside the new one: keying canvas 40 band 2 on its own would drop band 1's twenty-four
+rows. Include only non-overlapping exports so each leaf appears once (for example, do not pass both
+`c40b1.tsv` and `c40b1r.tsv`). `--write` takes the table to write and defaults to
+`data/readings/readings.tsv`, so it is usually left off.
 
 Move the export into this directory once it passes, so the evidence stays beside the table it feeds.
