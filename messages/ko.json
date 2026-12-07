@@ -104,7 +104,7 @@
   "cangjie.placeholder": "부호 입력, 예: msbu",
   "cangjie.none": "그렇게 시작하는 부호 없음",
   "cangjie.noCode": "{code}로 시작하는 부호가 없습니다. 한 글자를 지우고 다른 글자를 입력해 보세요. 이어지는 부호가 없는 키는 흐리게 표시됩니다.",
-  "cangjie.keys": "<kbd>Space</kbd> 또는 <kbd>1</kbd>–<kbd>9</kbd>로 후보를 본문에 추가 · <kbd>←</kbd><kbd>→</kbd> 선택 이동 · <kbd>↑</kbd><kbd>↓</kbd> 페이지 이동 · <kbd>Esc</kbd> 지우기 · 빈칸에서 <kbd>⌫</kbd>를 누르면 본문에서 삭제",
+  "cangjie.keys": "<kbd>Space</kbd> 또는 <kbd>1</kbd>–<kbd>9</kbd>로 후보를 본문에 추가 · <kbd>↑</kbd><kbd>↓</kbd> 선택 이동 · <kbd>Page Up</kbd> / <kbd>Page Down</kbd> 페이지 이동 · <kbd>Esc</kbd> 지우기 · 빈칸에서 <kbd>⌫</kbd>를 누르면 본문에서 삭제",
   "cangjie.keysLabel": "키보드 및 자근표",
   "cangjie.keysTitle": "키",
   "cangjie.keysHint": "각 키와 그 키가 가리키는 자형입니다. 흐린 키는 이어지는 부호가 없습니다.",

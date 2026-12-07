@@ -96,16 +96,22 @@
     setQuery(code)
   }
 
+  /** Keep the suffix when filtering or limiting an insertion. @param {HTMLInputElement} field */
+  function readField(field) {
+    const position = field.selectionStart ?? field.value.length
+    const suffix = clean(field.value.slice(position))
+    const prefix = clean(field.value.slice(0, position)).slice(0, 12 - suffix.length)
+    setCode(prefix + suffix)
+    if (field.value === code) return
+    field.value = code
+    field.setSelectionRange(prefix.length, prefix.length)
+  }
+
   /** Read the box once a composition is over, and show what the code kept with the caret in place.
    * @param {(InputEvent | CompositionEvent) & { currentTarget: HTMLInputElement }} event */
   function typed(event) {
     if (event instanceof InputEvent && event.isComposing) return
-    const field = event.currentTarget
-    const caret = clean(field.value.slice(0, field.selectionStart ?? 0)).length
-    setCode(field.value)
-    if (field.value === code) return
-    field.value = code
-    field.setSelectionRange(caret, caret)
+    readField(event.currentTarget)
   }
 
   /** @param {number} index */
@@ -117,15 +123,21 @@
     input?.focus()
   }
 
-  /** @param {string} letter */
-  function press(letter) {
-    if (letter === 'back') {
-      if (code) setCode(code.slice(0, -1))
-      else backspace()
-    } else if (letter === 'space') {
-      if (code) commit(active)
-    } else setCode(code + letter)
-    if (!touch) input?.focus()
+  /** @param {string} letter @param {MouseEvent} event */
+  function press(letter, event) {
+    if (letter === 'space') { if (code) commit(active); return }
+    if (letter === 'back' && !code) {
+      backspace()
+      if (!touch || event.detail > 0) input?.focus({ preventScroll: true })
+      return
+    }
+    if (!input) return
+    const start = input.selectionStart ?? code.length
+    const end = input.selectionEnd ?? start
+    if (letter === 'back') input.setRangeText('', start === end ? Math.max(0, start - 1) : start, end, 'end')
+    else input.setRangeText(letter, start, end, 'end')
+    readField(input)
+    if (!touch || event.detail > 0) input.focus({ preventScroll: true })
   }
 
   /** @param {Event} event @param {{ char: string }} item */
@@ -159,17 +171,17 @@
 
   /** @param {KeyboardEvent} event */
   function keys(event) {
-    if (isImeKey(event) || event.ctrlKey || event.metaKey || event.altKey) return
+    if (isImeKey(event) || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
     const k = event.key
     if (k === 'Backspace' && !code) { event.preventDefault(); backspace(); return }
     if (k === 'Escape' && code) { event.preventDefault(); setCode(''); return }
     if (!code) return
     if (k === ' ' || k === 'Enter') { event.preventDefault(); commit(active) }
     else if (/^[1-9]$/.test(k)) { event.preventDefault(); commit(Number(k) - 1) }
-    else if (k === 'ArrowRight') { event.preventDefault(); if (active < shown.length - 1) active++; else if (page < pages - 1) turn(1) }
-    else if (k === 'ArrowLeft') { event.preventDefault(); if (active > 0) active--; else if (page > 0) { turn(-1); active = PAGE - 1 } }
-    else if (k === 'ArrowDown' || k === 'PageDown' || k === '=' || k === '.') { event.preventDefault(); turn(1) }
-    else if (k === 'ArrowUp' || k === 'PageUp' || k === '-' || k === ',') { event.preventDefault(); turn(-1) }
+    else if (k === 'ArrowDown') { event.preventDefault(); if (active < shown.length - 1) active++; else if (page < pages - 1) turn(1) }
+    else if (k === 'ArrowUp') { event.preventDefault(); if (active > 0) active--; else if (page > 0) { turn(-1); active = PAGE - 1 } }
+    else if (k === 'PageDown' || k === '=' || k === '.') { event.preventDefault(); turn(1) }
+    else if (k === 'PageUp' || k === '-' || k === ',') { event.preventDefault(); turn(-1) }
   }
 
   /** The letters of a candidate's code: the typed part, then the rest. @param {string} full */
@@ -220,16 +232,16 @@
           <div class="ui-key-row" style:padding-inline-start="{r * 18}px">
             {#each row as letter (letter)}
               {@const n = next.get(letter) ?? 0}
-              <button type="button" class="ui-key" data-dead={!n ? '' : undefined} onclick={() => press(letter)}
+              <button type="button" class="ui-key" data-dead={!n ? '' : undefined} onclick={event => press(letter, event)}
                 title={n ? t('cangjie.keyContinues', { count: n, letter }) : t('cangjie.keyDead', { letter })}>
                 <span class="ui-key-letter">{letter}</span>
                 <span class="ui-key-glyphs ui-script">{(roots.get(letter) ?? []).slice(0, 3).join('')}</span>
               </button>
             {/each}
-            {#if r === 2}<button type="button" class="ui-key" data-wide onclick={() => press('back')} aria-label={t('common.backspace')}>⌫</button>{/if}
+            {#if r === 2}<button type="button" class="ui-key" data-wide onclick={event => press('back', event)} aria-label={t('common.backspace')}>⌫</button>{/if}
           </div>
         {/each}
-        <div class="ui-key-row"><button type="button" class="ui-key" data-space onclick={() => press('space')} disabled={!code}>{#if shown[active]}{t('cangjie.spaceAdds')} <span class="ui-script">{shown[active].char}</span>{:else}{t('cangjie.space')}{/if}</button></div>
+        <div class="ui-key-row"><button type="button" class="ui-key" data-space onclick={event => press('space', event)} disabled={!code}>{#if shown[active]}{t('cangjie.spaceAdds')} <span class="ui-script">{shown[active].char}</span>{:else}{t('cangjie.space')}{/if}</button></div>
       </div>
     </section>
 

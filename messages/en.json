@@ -104,7 +104,7 @@
   "cangjie.placeholder": "type a code, e.g. msbu",
   "cangjie.none": "no code begins so",
   "cangjie.noCode": "No code begins with {code}. Backspace and try another letter; the keyboard dims the keys that lead nowhere.",
-  "cangjie.keys": "<kbd>Space</kbd> or <kbd>1</kbd>–<kbd>9</kbd> adds a candidate to the text · <kbd>←</kbd><kbd>→</kbd> highlight · <kbd>↑</kbd><kbd>↓</kbd> page · <kbd>Esc</kbd> clears · <kbd>⌫</kbd> on an empty box deletes from the text",
+  "cangjie.keys": "<kbd>Space</kbd> or <kbd>1</kbd>–<kbd>9</kbd> adds a candidate to the text · <kbd>↑</kbd><kbd>↓</kbd> highlight · <kbd>Page Up</kbd> / <kbd>Page Down</kbd> page · <kbd>Esc</kbd> clears · <kbd>⌫</kbd> on an empty box deletes from the text",
   "cangjie.keysLabel": "Keyboard and key chart",
   "cangjie.keysTitle": "Keys",
   "cangjie.keysHint": "Each key and the shapes it names. Faint keys continue no code.",
