@@ -1,7 +1,7 @@
 {
   "name": "tangut-input",
   "version": "0.1.0",
-  "description": "A Tangut-only IDS editor: build descriptions from Tangut components, preview them from bundled outlines, read glosses, and export.",
+  "description": "Tangut Input — a site for entering and looking up Tangut characters by Cangjie, four-corner code, reconstruction, fanqie, meaning, drawing, or components.",
   "license": "MIT",
   "author": "mkpoli",
   "repository": {
@@ -11,9 +11,11 @@
   "homepage": "https://tangut.mkpo.li/",
   "keywords": [
     "tangut",
+    "xixia",
+    "input",
+    "cangjie",
     "ids",
     "ideographic description sequence",
-    "input",
     "svelte"
   ],
   "type": "module",
@@ -58,11 +60,6 @@
     "scripts",
     "LICENSE",
     "README.md",
-    "docs/document-format.md",
-    "docs/gongche-coverage.md",
-    "docs/small-seal-candidates.md",
-    "docs/ids-document.schema.json",
-    "docs/ids-document.example.json",
     "design"
   ],
   "scripts": {

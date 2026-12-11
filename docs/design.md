@@ -342,8 +342,10 @@ worker) mode.
 - The brief places `data2/` under `app/data/`; it sits at the repository root.
 - The brief describes the attestation file as carrying facsimile boxes; the checked-in file carried
   only line numbers and positions until it was rebuilt.
-- `package.json` still describes the package as “A Tangut-only IDS editor” and exports the old
-  `src/` library, which the site does not use.
+- `package.json` still exports the old `src/` library and keeps its library `files` list (minus the
+  removed nonexistent `docs/` paths); the site imports `createDrawingCapture` from
+  `src/core/drawing-capture.js` in `app/ui/Handwriting.svelte` and `app/ui/MiniFinder.svelte`. Its
+  `description` and `keywords` now match the site.
 - This document called the site's finders “the five finders” while the app has nine; the frame
   section above now names the bar as it is.
 - The Sources page was written in English in the component while the message catalogues held the
