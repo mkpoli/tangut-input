@@ -145,18 +145,38 @@ test('Downes\'s glosses belong to known characters and none is empty', () => {
 test('the 類林 glosses belong to known characters, the commonest first', () => {
   const { glosses } = JSON.parse(readFileSync(new URL('../app/data/tangut-leilin.json', import.meta.url), 'utf8'))
   const known = new Set(entries.rows.map(row => row[0]))
-  expect(Object.keys(glosses).length).toBe(1703)
-  // The text also uses two characters of the Tangut Supplement block, which the records do not hold.
-  expect(Object.keys(glosses).filter(char => !known.has(char))).toEqual(['𘴄', '𘴈'])
+  expect(Object.keys(glosses).length).toBe(1704)
+  // The text also uses one character of the Tangut Supplement block (𘴄 L3684), which the records do not hold.
+  expect(Object.keys(glosses).filter(char => !known.has(char))).toEqual(['𘴄'])
   for (const list of Object.values(glosses)) expect(list.map(([, count]) => count)).toEqual(list.map(([, count]) => count).toSorted((a, b) => b - a))
   expect(glosses['𘄿'][0]).toEqual(['篇', 22])
 })
 
-test('the 類林 road gloss belongs to 𗵘, not 𗵚', () => {
+test('the 類林 audited conversion and numbering mismatches are corrected', () => {
   const { glosses, corrections } = JSON.parse(readFileSync(new URL('../app/data/tangut-leilin.json', import.meta.url), 'utf8'))
   expect(glosses['𗵘']).toEqual([['路', 22], ['道', 11]])
   expect(glosses['𗵚']).toBeUndefined()
-  expect(corrections).toEqual([expect.objectContaining({ from: '𗵚', to: '𗵘', rows: 33, key: { lfw: '0021', rhyme: '1.19' } })])
+  expect(glosses['𘜶']).toEqual([['大', 77], ['太', 9]])
+  expect(glosses['𘴈']).toBeUndefined()
+  expect(glosses['𗅘']).toEqual([['堪', 5], ['侃', 2]])
+  expect(glosses['𗆤']).toBeUndefined()
+  expect(glosses['𘔜']).toEqual([['陳', 22], ['澄', 1]])
+  expect(glosses['𗍁']).toEqual([['城', 71], ['州', 1], ['府', 1]])
+  expect(glosses['𘊀']).toEqual([['妒', 1]])
+  expect(glosses['𗌃']).toEqual([['董', 22], ['東', 22], ['敦', 2]])
+  expect(glosses['𘚞']).toEqual([['正', 1]])
+  expect(glosses['𗄌']).toBeUndefined()
+  expect(glosses['𗡲']).toEqual([['谐', 1]])
+  expect(glosses['𗄘']).toBeUndefined()
+  expect(corrections).toEqual([
+    expect.objectContaining({ from: '𗵚', to: '𗵘', rows: 33, key: { lfw: '0021', rhyme: '1.19' } }),
+    expect.objectContaining({ from: '𘴈', to: '𘜶', rows: 86, key: { lfw: '4456', rhyme: '2.54' } }),
+    expect.objectContaining({ from: '𗆤', to: '𗅘', rows: 7, key: { lfw: '1913', rhyme: '1.24' } }),
+    expect.objectContaining({ from: '𗍁', to: '𘔜', rows: 2, key: { lfw: '0289', rhyme: '1.16' } }),
+    expect.objectContaining({ from: '𗌃', to: '𘊀', rows: 1, key: { lfw: '2012', rhyme: '1.69' } }),
+    expect.objectContaining({ from: '𗄌', to: '𘚞', rows: 1, key: { lfw: '5995', rhyme: '?' } }),
+    expect.objectContaining({ from: '𗄘', to: '𗡲', rows: 1, key: { lfw: '5996', rhyme: '1.41' } }),
+  ])
 })
 
 const ccamc = json('tangut-ccamc-index.json.gz')
@@ -192,15 +212,25 @@ test('the rhyme record keeps the fields the card and the chart read', () => {
 
 const attestation = json('tangut-attestation.json.gz')
 
-test('the two texts from Jacques\'s editions carry the road word, not the elephant', () => {
+test('the two texts from Jacques\'s editions carry the audited character corrections', () => {
+  const countIn = (char, prefix) => (attestation.rows[char]?.lcdtt ?? []).filter(([line]) => line.startsWith(`lcdtt:${prefix}:`)).length
   expect(attestation.rows['𗵚'].lcdtt).toBeUndefined()
-  const road = attestation.rows['𗵘'].lcdtt
-  const places = prefix => road.filter(([line]) => line.startsWith(`lcdtt:${prefix}:`)).length
-  expect(places('leilin')).toBe(33)
-  expect(places('filial-piety')).toBe(9)
+  expect(countIn('𗵘', 'leilin')).toBe(33)
+  expect(countIn('𗵘', 'filial-piety')).toBe(9)
+  expect(attestation.rows['𘴈']?.lcdtt).toBeUndefined()
+  expect(countIn('𘜶', 'leilin')).toBe(86)
+  expect(countIn('𘜶', 'filial-piety')).toBe(13)
+  expect(countIn('𗆤', 'leilin')).toBe(0)
+  expect(countIn('𗅘', 'leilin')).toBe(7)
+  expect(countIn('𗄌', 'leilin')).toBe(0)
+  expect(countIn('𘚞', 'leilin')).toBe(1)
+  expect(countIn('𗄘', 'leilin')).toBe(0)
+  expect(countIn('𗡲', 'leilin')).toBe(1)
   expect(attestation.lines['lcdtt:leilin:line-213'].text).toContain('𗝿𗵘𗟫')
+  expect(attestation.lines['lcdtt:leilin:line-227'].text).toBe('𗾥𗺉𘔜𗂧𘜶𗂸𘟂𘔜𘍑𘓖𘜶𗂸𗵁𘔒𗤡')
+  expect(attestation.lines['lcdtt:leilin:line-398'].text).toBe('𗴷𘊀𗖵𗭴𗚂𗗙𗒾𗀔𗲻𘟞𗳒𗜍𗧠𗭴𗚂')
   expect(attestation.lines['lcdtt:filial-piety:line-119'].text).toContain('𗵘𗸕')
-  expect(attestation.sources.find(source => source.id === 'lcdtt').note).toContain('read 𗵘')
+  expect(attestation.sources.find(source => source.id === 'lcdtt').note).toContain('data/lcdtt/README.md')
 })
 
 test('the attestation joins the edition, the twelve Wikisource texts, the Lausanne corpus and MiCA', () => {
@@ -209,7 +239,7 @@ test('the attestation joins the edition, the twelve Wikisource texts, the Lausan
     characters: 105542,
     distinct: 3379,
     sources: 15,
-    sha256: 'a9937b4c801193674ccd95ac2badd7ad56f677b29a2e70b38eef41647e9c752c',
+    sha256: 'b6e4c3e61601b46c7305b5b496e6b0d41709547926da96c5cafcd9bdafdd1494',
   })
   expect(attestation.sources.map(source => source.id)).toEqual([
     'solonin-2024',
@@ -319,7 +349,7 @@ test('the frequency table counts every place in the corpus', () => {
     lines: 6028,
     characters: 105542,
     distinct: 3379,
-    sha256: 'a9937b4c801193674ccd95ac2badd7ad56f677b29a2e70b38eef41647e9c752c',
+    sha256: 'b6e4c3e61601b46c7305b5b496e6b0d41709547926da96c5cafcd9bdafdd1494',
   })
   expect(Object.keys(frequency.counts).length).toBe(3379)
   expect(Object.values(frequency.counts).reduce((sum, count) => sum + count, 0)).toBe(105542)

@@ -38,21 +38,28 @@ come from Kirill Solonin and Shintaro Arakawa's edition, whose two ILCAA volumes
 (volume 2: <https://hdl.handle.net/10108/0002001372>). The other texts are cited individually above.
 The Dragon King file's Chinese parallel comes from BabelStone's page; see `../babelstone/README.md`.
 
-## The road word in the two Jacques texts
+## Audited character mismatches in the two Jacques texts
 
-`類林.txt` and `慈孝傳.txt` come from Guillaume Jacques's editions, and a lookup by his number puts the
-road word on dictionary entry 0021, the elephant 𗵚 (U+17D5A). The road entry is 0020, 𗵘 (U+17D58).
-[Babelstone's English index to Li Fanwen's 2008
-dictionary](https://www.babelstone.co.uk/Tangut/XHZD_EnglishIndex.html) lists 0021 under *elephant* and
-0020 under *road*, and [his index to the 1997
-dictionary](https://www.babelstone.co.uk/Tangut/XHZD_Index.html) gives 0020 as tśja 1.19 and 0021 as bju
-1.2. So a transcription made from the number carries the elephant wherever the text means 路 or 道.
+`類林.txt` and `慈孝傳.txt` come from Guillaume Jacques's editions, where characters are keyed by Li
+Fanwen's 1997 dictionary numbers. Converting those numbers via Li Fanwen's 2008 numbering (and Unicode
+`TangutSources.txt`) or carrying over numbering typos produces seven confirmed mismatches in `類林.txt`
+(two of which also affect `慈孝傳.txt`). Reproducible audit: `uv run scripts/audit_tangut_leilin.py`.
 
-- The 33 rows of the 類林 table numbered 0021 carry the road word's own rhyme 1.19 and the gloss 路 or 道.
-- 韓小忙 2021, 《西夏文詞典・世俗文獻部分》 vol. 5, enters 《類林》16A3 借道 `tsja¹ mjir²` under 0020.
-- Jacques's *Textes tangoutes I* sets the road glyph beside number 21 at 2.2, 4.4, 5.4, 9.3, 14.3,
-  18.5, 25.2, 28.3, 29.1 and 31.6; the transcription has 𗵚 at that position in nine of them.
+| Source char | Corrected char | LFW key | `類林` rows | `慈孝傳` places | Basis |
+| --- | --- | --- | ---: | ---: | --- |
+| 𗵚 (U+17D5A) | 𗵘 (U+17D58) | `0021` (`1.19`) | 33 | 9 | `0021` is *elephant* (`bju 1.2`); `0020` is *road* (`tśja 1.19`). All 33 `類林` rows carry rhyme `1.19` and gloss 路/道; 韓小忙 2021 vol. 5 enters 《類林》16A3 借道 under `0020`; Jacques 2007 sets the road glyph beside `21` at 2.2, 4.4, 5.4, 9.3, 18.5, 25.2, 28.3, 29.1, 31.6 (14.3 has 𗦰 and is left unchanged). |
+| 𘴈 (U+18D08) | 𘜶 (U+18736) | `4456` (`2.54`) | 86 | 13 | In Li Fanwen 2008 and `TangutSources.txt`, `L2008-4456` is 𘴈 (*wild goose*) and `L2008-4457` is 𘜶 (*big*); Li Fanwen 1997 swapped their readings. All 86 `類林` rows gloss 大/太 and all 13 `慈孝傳` places read 大 (e.g. 大臣, 大將軍), while all 17 other LCDTT texts use 𘜶 exclusively (199 times, 0 𘴈). |
+| 𗆤 (U+171A4) | 𗅘 (U+17158) | `1913` (`1.24`) | 7 | 0 | Li Fanwen 1997 and 2008 swap `1913` and `1914`: `L1997-1913` = `L2008-1914` 𗅘 (`khã 1.24`, 坎), whereas `L2008-1913` is 𗆤 (`dźjị 2.60`, 真諦). All 7 rows carry rhyme `1.24` and transcribe 堪/侃 (張堪, 殷仲堪, 陶侃). |
+| 𗍁 (U+17341) | 𘔜 (U+1851C) | `0289` (`1.16`) | 2 | 0 | Digit transposition on `03.17A.3` (pos 3, 8): `0289` is 𗍁 (城, `2.07`, used 73 other times), while rhyme `1.16` and gloss 陳 belong to `0298` 𘔜 (used 20 other times in `類林` for 陳). |
+| 𗌃 (U+17303) | 𘊀 (U+18280) | `2012` (`1.69`) | 1 | 0 | Single-digit typo on `03.29A.6` (pos 2): `2012` is 𗌃 (冬, `1.96`, used 47 other times), while rhyme `1.69` and gloss 妒 belong to `2016` 𘊀 (嫉妒, `1.69`). |
+| 𗄌 (U+1710C) | 𘚞 (U+1869E) | `5995` (`?`) | 1 | 0 | `L1997-5995` is 𘚞 (正音) whereas `L2008-5995` is 𗄌 (珠譯音). On `06.29A.2` (pos 6, 宗正卿) the gloss is 正. |
+| 𗄘 (U+17118) | 𗡲 (U+17872) | `5996` (`1.41`) | 1 | 0 | `L1997-5996` is 𗡲 (諧音) whereas `L2008-5996` is 𗄘 (征譯音). On `03.22B.7` (pos 13, 續齊諧志) the gloss is 谐. |
 
-`scripts/build_tangut_attestation.py` reads 𗵘 at those places. The files above stay as they were copied,
-and the number of places is pinned, so a snapshot that changes it stops the build. At 14.3 the
-transcription has a different character there (𗦰); that one place is not corrected.
+Checked and left unchanged:
+- `5990-B` → 𘟱 (U+187F1, `UTN42-005`, 5 rows glossed 穗): intentional Unicode disunification of *ear of grain* from `L2008-5990`.
+- `5149` → 𘃠 (U+180E0, 1 row in `類林` glossed 積, rhyme `1.05`; 1 place in `慈孝傳`): matches `XHZD_Index.html` (`5149 du̱ 1.5`) and `L2008-5149`.
+- `𘘢` (U+18622, 1 place in `慈孝傳` at 2.8): `L0490` in 2008 / `L0987` in 1997 (swapped with synonymous homophone `𘆑` U+18191, both `gjị²` 依避); left unchanged pending inspection of the printed glyph at 2.8.
+
+`scripts/build_tangut_leilin.py` and `scripts/build_tangut_attestation.py` apply these corrections
+during build while keeping the snapshot files above untouched. Every count and line match is pinned, so
+a snapshot change stops the build.

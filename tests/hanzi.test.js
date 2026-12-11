@@ -13,10 +13,10 @@ test('錢 finds the attested 類林 gloss for 𘔭 with its citation and count',
 
 test('literary gloss search retains secondary senses and supplementary Tangut', () => {
   expect(searchHanziGlosses(index, '鋼').map(hit => hit.char)).toContain('𗁀')
-  for (const char of ['𘴄', '𘴈']) {
-    const record = index.glosses.get(char)[0]
-    expect(searchHanziGlosses(index, record.hanzi).map(hit => hit.char)).toContain(char)
-  }
+  const record = index.glosses.get('𘴄')[0]
+  expect(searchHanziGlosses(index, record.hanzi).map(hit => hit.char)).toContain('𘴄')
+  expect(index.glosses.has('𘴈')).toBe(false)
+  expect(searchHanziGlosses(index, '大').map(hit => hit.char)).toContain('𘜶')
 })
 
 test('whole state names answer searches without aligning characters by position', () => {

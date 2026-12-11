@@ -20,7 +20,8 @@ test('every literal Han-containing 類林 gloss keeps its character, complete wo
   expect(actual.find(row => row.tangut === '𗂧')).toMatchObject({ hanzi: '國', evidence: [{ source: 'leilin', role: 'gloss', count: 172 }] })
   expect(actual.some(row => row.hanzi === '???' || row.hanzi === 'ꜱᴜᴘᴇ')).toBe(false)
   expect(actual.some(row => row.tangut === '𘴄')).toBe(true)
-  expect(actual.some(row => row.tangut === '𘴈')).toBe(true)
+  expect(actual.some(row => row.tangut === '𘴈')).toBe(false)
+  expect(actual.find(row => row.tangut === '𘜶' && row.hanzi === '大')).toMatchObject({ evidence: [{ source: 'leilin', role: 'gloss', count: 77 }] })
 })
 
 test('Names retain whole phrases, partial-title punctuation and separate source roles', () => {
