@@ -109,12 +109,13 @@ The design and its reasoning are in [`docs/design.md`](docs/design.md).
 - `app/data/tangut-newest-ids.json`: descriptions for U+187F8–U+187FF, which BabelStone's table does
   not reach, from table 2 of WG2 N5217R2 and built by `scripts/build_tangut_newest_ids.py`.
 - `app/data/tangut-attestation.json.gz` and `app/public/facsimile/`: where each character stands in
-  fourteen sources, built by `scripts/build_tangut_attestation.py`. One is the Glyph Atlas record of
+  fifteen sources, built by `scripts/build_tangut_attestation.py`. One is the Glyph Atlas record of
   Solonin and Arakawa's *Bodhicaryāvatāra in Tangut Translation*, chapter 2 (CC BY 4.0), with its
   facsimile crops, English translation and links to ぶんぽ's line readings. Twelve are on Wikisource
   (CC BY-SA 4.0): five Buddhist texts, the three poems, the Liangzhou stele, the Forest of
-  Categories, the Precious Dual Maxims and the Tongyin preface. The last is the Lausanne Corpus of
-  Digital Tangut Texts, 21 texts used with permission; see `data/lcdtt/README.md`. The Dragon King's
+  Categories, the Precious Dual Maxims and the Tongyin preface. One is the Lausanne Corpus of
+  Digital Tangut Texts, 21 texts used with permission; see `data/lcdtt/README.md`. The fifteenth is
+  the [MiCA](https://github.com/wjhuah/LRMT) corpus (CC BY 4.0), two Buddhist texts. The Dragon King's
   Chinese parallel is the line-by-line *佛為海龍王説法印經* on BabelStone's page, added to the
   Lausanne and Wikisource transcriptions; see `data/babelstone/README.md`.
   `data/wikisource/pages.json` pins the Wikisource revisions; refresh it with
@@ -130,8 +131,9 @@ The design and its reasoning are in [`docs/design.md`](docs/design.md).
 - `app/data/tangut-script-forms.json` and `app/public/seal/shouling/`: the sixteen seal-script
   characters of the 壽陵 title, cut from the front plate of 李范文《夏漢字典》 (1997), whose 2008
   edition prints it at p. 90; `scripts/build_tangut_script_forms.py` cuts a 300 dpi render.
-- `app/data/tangut-shapes.bin.gz`: glyph pen lines for the drawing pad, rendered from Noto Serif
-  Tangut 2.168 by `scripts/build_tangut_shapes.py`; `scripts/handwriting/score.mjs` measures the
+- `app/data/tangut-shapes*.bin.gz`: glyph pen lines for the drawing pad, rendered from Noto Serif
+  Tangut 2.168 and the other bundled faces (the pad compares against five faces) by
+  `scripts/build_tangut_shapes.py`; `scripts/handwriting/score.mjs` measures the
   search on drawings made by hand and `scripts/eval_tangut_shapes.mjs` on drawings made from a font.
 
 ## Faces
