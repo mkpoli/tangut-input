@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f4efe5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#141210" media="(prefers-color-scheme: dark)">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
+  <title>Page not found — Tangut Input</title>
+  <script>
+    try {
+      const theme = localStorage.getItem('tangut-input:theme')
+      if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme
+    } catch {}
+  </script>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --canvas: light-dark(#f4efe5, #141210);
+      --ink: light-dark(#1e1b17, #ece6dc);
+      --soft: light-dark(#4a443b, #c4bcae);
+      --muted: light-dark(#6d6456, #9a9184);
+      --accent: light-dark(#a83418, #f08a6b);
+      --accent-hover: light-dark(#8c2a13, #ffa387);
+      --on-accent: light-dark(#fffaf2, #1d110c);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    :root[data-theme='light'] { color-scheme: light; }
+    :root[data-theme='dark'] { color-scheme: dark; }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-block-size: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: 2rem 1.5rem;
+      background: var(--canvas);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    main {
+      display: grid;
+      justify-items: start;
+      gap: 0.75rem;
+      max-inline-size: 28rem;
+      inline-size: 100%;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--ink);
+      text-decoration: none;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-block-end: 0.5rem;
+    }
+    .brand img { display: block; border-radius: 6px; }
+    .code {
+      margin: 0;
+      font-size: 0.875rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+    h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.75rem;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+    p {
+      margin: 0;
+      color: var(--soft);
+    }
+    .home {
+      margin-block-start: 0.75rem;
+      display: inline-flex;
+      align-items: center;
+      min-block-size: 2.5rem;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      background: var(--accent);
+      color: var(--on-accent);
+      text-decoration: none;
+      font-size: 0.9375rem;
+      font-weight: 600;
+    }
+    .home:hover { background: var(--accent-hover); }
+    a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <main>
+    <a class="brand" href="/">
+      <img src="/favicon.svg" alt="" width="28" height="28">
+      <span>Tangut Input</span>
+    </a>
+    <p class="code">404</p>
+    <h1>Page not found</h1>
+    <p>There is no page at this address.</p>
+    <a class="home" href="/">Return to Tangut Input</a>
+  </main>
+</body>
+</html>

@@ -2,11 +2,12 @@
   "name": "tangut-input",
   "main": "app/worker.js",
   "compatibility_date": "2026-10-30",
-  // The assets are the app, and a miss opens the app so a link can carry a query. The worker handles
-  // API requests and selected finder pages; other assets are served directly.
+  // The assets are the app; unknown paths serve 404.html with HTTP 404. The worker handles
+  // API requests and routed finder pages; other assets are served directly.
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
+    "not_found_handling": "404-page",
     "run_worker_first": [
       "/api/*", "/",
       "/meaning", "/meaning/",

@@ -193,6 +193,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url)
     if (url.pathname === '/api/record') return record(request, env)
+    if (url.pathname.startsWith('/api/')) return new Response('not found', { status: 404 })
     return page(request, env, url)
   },
 }
