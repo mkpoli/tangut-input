@@ -44,13 +44,32 @@ DRAGON_KING_URL = 'https://www.babelstone.co.uk/Tangut/DragonKing.html'
 TANGUT = re.compile(r'^[\U00017000-\U00018AFF\U00018D00-\U00018DFF]$')
 CROP_HEIGHT = 128
 
-# The two Lausanne texts edited by Guillaume Jacques number the road word 0021, the elephant, which a
-# lookup by number renders 𗵚. Every affected place is the road word: the 類林 table gives it the road
-# rhyme 1.19 and the gloss 路 or 道, and Jacques's printed edition of the other text sets the road glyph
-# beside that number. The place counts pin the snapshot, so a text that gains a real elephant stops the
-# build instead of being rewritten. data/lcdtt/README.md records the check.
-JACQUES_TEXTS = {'leilin': 33, 'filial-piety': 9}
-ROAD_FIX = str.maketrans('\U00017D5A', '\U00017D58')
+# Confirmed character conversion and numbering mismatches in the two Lausanne texts from Guillaume
+# Jacques's editions. Each count pins the snapshot, so an upstream change stops the build instead of
+# silently rewriting unrelated occurrences. data/lcdtt/README.md records the audit and evidence.
+JACQUES_CHAR_FIXES = {
+    'leilin': [
+        ('\U00017D5A', '\U00017D58', 33),  # 𗵚 -> 𗵘 (L0021 elephant -> L0020 road)
+        ('\U00018D08', '\U00018736', 86),  # 𘴈 -> 𘜶 (L2008-4456 wild goose -> L2008-4457 big)
+        ('\U000171A4', '\U00017158', 7),   # 𗆤 -> 𗅘 (L2008-1913 -> L1997-1913 / L2008-1914)
+        ('\U0001710C', '\U0001869E', 1),   # 𗄌 -> 𘚞 (L2008-5995 -> L1997-5995 正)
+        ('\U00017118', '\U00017872', 1),   # 𗄘 -> 𗡲 (L2008-5996 -> L1997-5996 諧)
+    ],
+    'filial-piety': [
+        ('\U00017D5A', '\U00017D58', 9),   # 𗵚 -> 𗵘 (L0021 elephant -> L0020 road)
+        ('\U00018D08', '\U00018736', 13),  # 𘴈 -> 𘜶 (L2008-4456 wild goose -> L2008-4457 big)
+    ],
+}
+# Line-specific numbering typos in 類林.txt where the misnumbered character also occurs legitimately
+# elsewhere in the text (applied after JACQUES_CHAR_FIXES).
+JACQUES_LINE_FIXES = {
+    'leilin': [
+        # 03.17A.3 (pos 3, 8): L0289 𗍁 (城, 2.07) -> L0298 𘔜 (陳, 1.16)
+        ('𗾥𗺉𗍁𗂧𘜶𗂸𘟂𗍁𘍑𘓖𘜶𗂸𗵁𘔒𗤡', '𗾥𗺉𘔜𗂧𘜶𗂸𘟂𘔜𘍑𘓖𘜶𗂸𗵁𘔒𗤡'),
+        # 03.29A.6 (pos 2): L2012 𗌃 (冬, 1.96) -> L2016 𘊀 (嫉妒, 1.69)
+        ('𗴷𗌃𗖵𗭴𗚂𗗙𗒾𗀔𗲻𘟞𗳒𗜍𗧠𗭴𗚂', '𗴷𘊀𗖵𗭴𗚂𗗙𗒾𗀔𗲻𘟞𗳒𗜍𗧠𗭴𗚂'),
+    ],
+}
 
 # The edition, its rights, and the reading series the line links point to, as Glyph Atlas records them.
 SOLONIN = {
@@ -124,6 +143,20 @@ def crop(box, strips, path):
 
 
 def build_solonin(rows):
+    if not (TEXTS / 'bodhicaryavatara-ch2.lines.tsv').exists() and OUT.exists():
+        existing = json.loads(gzip.decompress(OUT.read_bytes()))
+        out = {k: v for k, v in existing.get('lines', {}).items() if k.startswith(f'{SOLONIN["id"]}:')}
+        if not out:
+            location = OUT.relative_to(ROOT) if OUT.is_relative_to(ROOT) else OUT
+            raise SystemExit(
+                f'{location} has no {SOLONIN["id"]} lines to reuse; '
+                f'set GLYPH_ATLAS to rebuild from source'
+            )
+        for line_id, entry in out.items():
+            for position, char in enumerate(entry['text'], 1):
+                if TANGUT.match(char):
+                    rows.setdefault(char, {}).setdefault(SOLONIN['id'], []).append([line_id, position])
+        return SOLONIN, out, 0
     lines = table('lines')
     boxes = {(row['line_id'], int(row['position'])): row for row in table('facsimile-characters')}
     CROPS.mkdir(parents=True, exist_ok=True)
@@ -374,23 +407,27 @@ def build_lcdtt(rows):
         'licence': 'Used with permission',
         'retrieved': manifest['retrieved'],
         'commit': commit,
-        'note': 'The repository states no licence; the project owner granted permission on 2026-11-04. Each text cites the edition it was extracted from in data/lcdtt/README.md. The road word in the two texts from Guillaume Jacques\'s editions is read 𗵘.',
+        'note': 'The repository states no licence; the project owner granted permission on 2026-11-04. Each text cites the edition it was extracted from in data/lcdtt/README.md. Confirmed LFW conversion and numbering mismatches in the two texts from Guillaume Jacques\'s editions are corrected as documented there.',
     }
     lines = {}
     slugs = {text['slug'] for text in manifest['texts']}
-    absent = set(JACQUES_TEXTS) - slugs
+    absent = (set(JACQUES_CHAR_FIXES) | set(JACQUES_LINE_FIXES)) - slugs
     if absent:
-        raise SystemExit(f'the Lausanne manifest has no {sorted(absent)}; the road word there is not read as 𗵘')
+        raise SystemExit(f'the Lausanne manifest has no {sorted(absent)}; Jacques edition fixes were not applied')
     for text in manifest['texts']:
         slug, title = text['slug'], text['title']
         body = (LCDTT / text['file']).read_text(encoding='utf-8')
-        if slug in JACQUES_TEXTS:
-            expected = JACQUES_TEXTS[slug]
-            found = body.count('\U00017D5A')
+        for wrong, right, expected in JACQUES_CHAR_FIXES.get(slug, []):
+            found = body.count(wrong)
             if found != expected:
-                raise SystemExit(f'{text["file"]}: {found} elephant ideographs, expected {expected}; '
-                                 'check the road word against the edition before changing the count')
-            body = body.translate(ROAD_FIX)
+                raise SystemExit(f'{text["file"]}: {found} occurrences of {wrong} (U+{ord(wrong):04X}), '
+                                 f'expected {expected}; verify against the edition before changing the count')
+            body = body.replace(wrong, right)
+        for wrong_line, right_line in JACQUES_LINE_FIXES.get(slug, []):
+            found = body.count(wrong_line)
+            if found != 1:
+                raise SystemExit(f'{text["file"]}: found {found} matches for line fix {wrong_line!r}, expected 1')
+            body = body.replace(wrong_line, right_line)
         blocks = lcdtt_blocks(body, slug)
         for label, value in blocks:
             value = clean_tangut(value)
