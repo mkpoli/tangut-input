@@ -57,10 +57,16 @@ export function setReading(key) {
  * choice made in the card is not put back. @param {string} char */
 export const preview = char => untrack(() => open(char))
 
+/** Viewport breakpoint shared by the side card, phone sheet, and navigation layout. */
+export const WIDE_QUERY = '(min-width: 901px)'
+
+/** Whether the viewport is in its narrow (phone sheet) layout. */
+export const isNarrow = () => !matchMedia(WIDE_QUERY).matches
+
 /** Open a character: the card on a wide screen, the sheet on a narrow one. @param {string} char */
 export function choose(char) {
   open(char)
-  if (matchMedia('(max-width: 900px)').matches) ui.sheet = true
+  if (isNarrow()) ui.sheet = true
   // With ?pick the page is being used as a character picker for another tool: the pick is handed
   // back rather than only shown.
   if (new URLSearchParams(location.search).has('pick')) {

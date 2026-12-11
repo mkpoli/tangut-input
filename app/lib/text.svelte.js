@@ -69,11 +69,29 @@ export function remember() {
   text.end = element.selectionEnd
 }
 
+/** Snap an offset off the middle of a UTF-16 surrogate pair.
+ * @param {string} value @param {number} index @param {-1 | 1} step */
+function snapOffset(value, index, step) {
+  if (index <= 0 || index >= value.length) return index
+  const before = value.charCodeAt(index - 1)
+  const after = value.charCodeAt(index)
+  return before >= 0xD800 && before <= 0xDBFF && after >= 0xDC00 && after <= 0xDFFF ? index + step : index
+}
+
+/** Clamp the remembered caret or selection to valid code-point boundaries. */
+function bounds() {
+  const value = text.value
+  const length = value.length
+  const rawStart = text.start < 0 || text.start > length ? length : text.start
+  const rawEnd = text.end < 0 || text.end > length ? length : Math.max(rawStart, text.end)
+  if (rawEnd > rawStart) return [snapOffset(value, rawStart, -1), snapOffset(value, rawEnd, 1)]
+  const at = snapOffset(value, rawStart, 1)
+  return [at, at]
+}
+
 /** Insert at the caret (the end, when the caret was never placed). @param {string} chars */
 export function insert(chars) {
-  const length = text.value.length
-  const start = text.start < 0 || text.start > length ? length : text.start
-  const end = text.end < 0 || text.end > length ? length : Math.max(start, text.end)
+  const [start, end] = bounds()
   text.value = text.value.slice(0, start) + chars + text.value.slice(end)
   text.start = text.end = start + chars.length
   save()
@@ -86,11 +104,11 @@ export function insert(chars) {
 
 /** Delete the character before the caret, as Backspace in an empty code box does. */
 export function backspace() {
-  const start = text.start < 0 ? text.value.length : text.start
+  const [start, end] = bounds()
   // A selection is what goes, and nothing before it.
-  if (text.end > start) {
-    text.value = text.value.slice(0, start) + text.value.slice(text.end)
-    text.end = start
+  if (end > start) {
+    text.value = text.value.slice(0, start) + text.value.slice(end)
+    text.start = text.end = start
     save()
     return
   }
