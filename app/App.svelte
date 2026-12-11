@@ -38,13 +38,22 @@
   import Gyalrongic from './pages/Gyalrongic.svelte'
   import Ocr from './pages/Ocr.svelte'
 
+  /** Whether a copied character link should open the card sheet on arrival on a narrow screen.
+   * @param {{ page: string, c: string, q: string }} target @param {{ reloaded: boolean, narrow: boolean }} state */
+  function shouldOpenLinkedCard(target, state) {
+    return Boolean(target.c && (target.page === '' || target.page === 'variants') && !target.q && !state.reloaded && state.narrow)
+  }
+
   load()
   applyTheme()
+  const initialWide = matchMedia('(min-width: 901px)').matches
+  /** Whether the bar is in its wide layout. @type {boolean} */
+  let wide = $state(initialWide)
   // A shared link to a character shows that character on a phone too: the bare address Copy link
   // gives, on arrival. A finder's preview also puts a character in the address, and a reload keeps
   // whatever the reader had closed.
   const reloaded = /** @type {PerformanceNavigationTiming | undefined} */ (performance.getEntriesByType('navigation')[0])?.type === 'reload'
-  if (route.c && (route.page === '' || route.page === 'variants') && !route.q && !reloaded && matchMedia('(max-width: 900px)').matches) ui.sheet = true
+  if (shouldOpenLinkedCard(route, { reloaded, narrow: !initialWide })) ui.sheet = true
   applyTangut()
 
   /** @type {HTMLElement | null} */
@@ -58,8 +67,6 @@
   let settingsDialog = $state(null)
   /** @type {null | { kind: 'more' } | { kind: 'group', label: string }} The open menu: a popover on a wide screen, a sheet on a phone. */
   let menu = $state(null)
-  /** Whether the bar is in its wide layout. @type {boolean} */
-  let wide = $state(matchMedia('(min-width: 901px)').matches)
   /** @type {HTMLDialogElement | null} */
   let sheet = $state(null)
   /** @type {HTMLDialogElement | null} */

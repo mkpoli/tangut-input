@@ -86,11 +86,13 @@ export function insert(chars) {
 
 /** Delete the character before the caret, as Backspace in an empty code box does. */
 export function backspace() {
-  const start = text.start < 0 ? text.value.length : text.start
+  const length = text.value.length
+  const start = text.start < 0 || text.start > length ? length : text.start
+  const end = text.end < 0 || text.end > length ? length : Math.max(start, text.end)
   // A selection is what goes, and nothing before it.
-  if (text.end > start) {
-    text.value = text.value.slice(0, start) + text.value.slice(text.end)
-    text.end = start
+  if (end > start) {
+    text.value = text.value.slice(0, start) + text.value.slice(end)
+    text.start = text.end = start
     save()
     return
   }
