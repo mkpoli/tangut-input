@@ -145,7 +145,13 @@ def crop(box, strips, path):
 def build_solonin(rows):
     if not (TEXTS / 'bodhicaryavatara-ch2.lines.tsv').exists() and OUT.exists():
         existing = json.loads(gzip.decompress(OUT.read_bytes()))
-        out = {k: v for k, v in existing['lines'].items() if k.startswith(f'{SOLONIN["id"]}:')}
+        out = {k: v for k, v in existing.get('lines', {}).items() if k.startswith(f'{SOLONIN["id"]}:')}
+        if not out:
+            location = OUT.relative_to(ROOT) if OUT.is_relative_to(ROOT) else OUT
+            raise SystemExit(
+                f'{location} has no {SOLONIN["id"]} lines to reuse; '
+                f'set GLYPH_ATLAS to rebuild from source'
+            )
         for line_id, entry in out.items():
             for position, char in enumerate(entry['text'], 1):
                 if TANGUT.match(char):

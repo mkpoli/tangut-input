@@ -48,7 +48,7 @@ Fanwen's 1997 dictionary numbers. Converting those numbers via Li Fanwen's 2008 
 | Source char | Corrected char | LFW key | `類林` rows | `慈孝傳` places | Basis |
 | --- | --- | --- | ---: | ---: | --- |
 | 𗵚 (U+17D5A) | 𗵘 (U+17D58) | `0021` (`1.19`) | 33 | 9 | `0021` is *elephant* (`bju 1.2`); `0020` is *road* (`tśja 1.19`). All 33 `類林` rows carry rhyme `1.19` and gloss 路/道; 韓小忙 2021 vol. 5 enters 《類林》16A3 借道 under `0020`; Jacques 2007 sets the road glyph beside `21` at 2.2, 4.4, 5.4, 9.3, 18.5, 25.2, 28.3, 29.1, 31.6 (14.3 has 𗦰 and is left unchanged). |
-| 𘴈 (U+18D08) | 𘜶 (U+18736) | `4456` (`2.54`) | 86 | 13 | In Li Fanwen 2008 and `TangutSources.txt`, `L2008-4456` is 𘴈 (*wild goose*) and `L2008-4457` is 𘜶 (*big*); Li Fanwen 1997 swapped their readings. All 86 `類林` rows gloss 大/太 and all 13 `慈孝傳` places read 大 (e.g. 大臣, 大將軍), while all 17 other LCDTT texts use 𘜶 exclusively (199 times, 0 𘴈). |
+| 𘴈 (U+18D08) | 𘜶 (U+18736) | `4456` (`2.54`) | 86 | 13 | In Li Fanwen 2008 and `TangutSources.txt`, `L2008-4456` is 𘴈 (*wild goose*) and `L2008-4457` is 𘜶 (*big*); Li Fanwen 1997 swapped their readings. All 86 `類林` rows gloss 大/太 and all 13 `慈孝傳` places read 大 (e.g. 大臣, 大將軍), while 17 of the 19 other LCDTT texts use 𘜶 exclusively (189 times, 0 𘴈 across all 19). |
 | 𗆤 (U+171A4) | 𗅘 (U+17158) | `1913` (`1.24`) | 7 | 0 | Li Fanwen 1997 and 2008 swap `1913` and `1914`: `L1997-1913` = `L2008-1914` 𗅘 (`khã 1.24`, 坎), whereas `L2008-1913` is 𗆤 (`dźjị 2.60`, 真諦). All 7 rows carry rhyme `1.24` and transcribe 堪/侃 (張堪, 殷仲堪, 陶侃). |
 | 𗍁 (U+17341) | 𘔜 (U+1851C) | `0289` (`1.16`) | 2 | 0 | Digit transposition on `03.17A.3` (pos 3, 8): `0289` is 𗍁 (城, `2.07`, used 73 other times), while rhyme `1.16` and gloss 陳 belong to `0298` 𘔜 (used 20 other times in `類林` for 陳). |
 | 𗌃 (U+17303) | 𘊀 (U+18280) | `2012` (`1.69`) | 1 | 0 | Single-digit typo on `03.29A.6` (pos 2): `2012` is 𗌃 (冬, `1.96`, used 47 other times), while rhyme `1.69` and gloss 妒 belong to `2016` 𘊀 (嫉妒, `1.69`). |
@@ -61,5 +61,5 @@ Checked and left unchanged:
 - `𘘢` (U+18622, 1 place in `慈孝傳` at 2.8): `L0490` in 2008 / `L0987` in 1997 (swapped with synonymous homophone `𘆑` U+18191, both `gjị²` 依避); left unchanged pending inspection of the printed glyph at 2.8.
 
 `scripts/build_tangut_leilin.py` and `scripts/build_tangut_attestation.py` apply these corrections
-during build while keeping the snapshot files above untouched. Every count and line match is pinned, so
-a snapshot change stops the build.
+during build while keeping the snapshot files above untouched. Every correction count and exact line
+match is pinned, so a snapshot change affecting any of them stops the build.
