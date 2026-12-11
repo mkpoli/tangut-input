@@ -32,13 +32,22 @@ function keyEvent(key, options = {}) {
 describe('Backspace with a selection', () => {
   function textFixture(value, start, end) {
     const source = readFileSync(new URL('../app/lib/text.svelte.js', import.meta.url), 'utf8')
-    const match = source.match(/export function backspace\(\) \{[\s\S]*?\n\}/)
-    expect(match).not.toBeNull()
+    const snapMatch = source.match(/function snapOffset\([\s\S]*?\n\}/)
+    const boundsMatch = source.match(/function bounds\(\) \{[\s\S]*?\n\}/)
+    const insertMatch = source.match(/export function insert\(chars\) \{[\s\S]*?\n\}/)
+    const backspaceMatch = source.match(/export function backspace\(\) \{[\s\S]*?\n\}/)
+    expect(snapMatch).not.toBeNull()
+    expect(boundsMatch).not.toBeNull()
+    expect(insertMatch).not.toBeNull()
+    expect(backspaceMatch).not.toBeNull()
     let saves = 0
     const text = { value, start, end }
-    const sandbox = { text, save() { saves++ } }
-    runInNewContext(`${match[0].replace(/^export /, '')}\nglobalThis.backspace = backspace`, sandbox)
-    return { text, backspace: sandbox.backspace, saves: () => saves }
+    const sandbox = { text, save() { saves++ }, field: () => null, queueMicrotask }
+    runInNewContext(
+      `${snapMatch[0]}\n${boundsMatch[0]}\n${insertMatch[0].replace(/^export /, '')}\n${backspaceMatch[0].replace(/^export /, '')}\nglobalThis.insert = insert\nglobalThis.backspace = backspace`,
+      sandbox,
+    )
+    return { text, insert: sandbox.insert, backspace: sandbox.backspace, saves: () => saves }
   }
 
   test('deletes only the selected characters and keeps the character before the selection', () => {
@@ -82,6 +91,36 @@ describe('Backspace with a selection', () => {
     expect(selection.text.start).toBe(2)
     expect(selection.text.end).toBe(2)
     expect(selection.saves()).toBe(1)
+  })
+
+  test('snaps stale mid-surrogate offsets to code-point boundaries without leaving lone surrogates', () => {
+    const splitSelection = textFixture('\u{17000}', 1, 8)
+    splitSelection.backspace()
+    expect(splitSelection.text.value).toBe('')
+    expect(splitSelection.text.start).toBe(0)
+    expect(splitSelection.text.end).toBe(0)
+    expect(splitSelection.saves()).toBe(1)
+
+    const splitCaret = textFixture('\u{17000}', 1, 1)
+    splitCaret.backspace()
+    expect(splitCaret.text.value).toBe('')
+    expect(splitCaret.text.start).toBe(0)
+    expect(splitCaret.text.end).toBe(0)
+    expect(splitCaret.saves()).toBe(1)
+
+    const splitBoth = textFixture('\u{17000}\u{17001}', 1, 3)
+    splitBoth.backspace()
+    expect(splitBoth.text.value).toBe('')
+    expect(splitBoth.text.start).toBe(0)
+    expect(splitBoth.text.end).toBe(0)
+    expect(splitBoth.saves()).toBe(1)
+
+    const splitInsert = textFixture('\u{17000}', 1, 1)
+    splitInsert.insert('\u{17001}')
+    expect(splitInsert.text.value).toBe('\u{17000}\u{17001}')
+    expect(splitInsert.text.start).toBe(4)
+    expect(splitInsert.text.end).toBe(4)
+    expect(splitInsert.saves()).toBe(1)
   })
 
   test('does nothing when the caret is collapsed at the start', () => {
@@ -217,6 +256,43 @@ describe('Copied character link on phones', () => {
 
     sandbox.location = { pathname: '/', search: '?c=F023C' }
     expect(sandbox.read()).toEqual({ page: '', q: '', p: '', c: '\u{F023C}' })
+  })
+
+  test('keeps narrow card sheet breakpoint consistent at fractional widths such as 900.5px', () => {
+    const uiSource = readFileSync(new URL('../app/lib/ui.svelte.js', import.meta.url), 'utf8')
+    const appSource = readFileSync(new URL('../app/App.svelte', import.meta.url), 'utf8')
+
+    expect(uiSource).toContain("export const WIDE_QUERY = '(min-width: 901px)'")
+    expect(uiSource).not.toContain('max-width: 900px')
+    expect(appSource).not.toContain('max-width: 900px')
+    expect(appSource).not.toContain('max-width:900px')
+
+    // At 900.5px, (min-width: 901px) is false while (max-width: 900px) would also be false.
+    const wideMatch = uiSource.match(/export const WIDE_QUERY = [^\n]+/)
+    const narrowMatch = uiSource.match(/export const isNarrow = [^\n]+/)
+    const chooseMatch = uiSource.match(/export function choose\(char\) \{[\s\S]*?\n\}/)
+    expect(wideMatch).not.toBeNull()
+    expect(narrowMatch).not.toBeNull()
+    expect(chooseMatch).not.toBeNull()
+
+    const ui = { sheet: false }
+    const opened = []
+    const sandbox = {
+      ui,
+      open: char => opened.push(char),
+      matchMedia: query => ({ matches: query === '(min-width: 901px)' ? false : false }),
+      location: { search: '' },
+      URLSearchParams,
+    }
+    runInNewContext(
+      `${wideMatch[0].replace(/^export /, '')}\n${narrowMatch[0].replace(/^export /, '')}\n${chooseMatch[0].replace(/^export /, '')}\nglobalThis.isNarrow = isNarrow\nglobalThis.choose = choose`,
+      sandbox,
+    )
+    expect(sandbox.isNarrow()).toBe(true)
+    expect(shouldOpenLinkedCard({ page: '', c: '\u{17000}', q: '' }, { reloaded: false, narrow: sandbox.isNarrow() })).toBe(true)
+    sandbox.choose('\u{17001}')
+    expect(opened).toEqual(['\u{17001}'])
+    expect(ui.sheet).toBe(true)
   })
 })
 

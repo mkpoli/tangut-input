@@ -5,7 +5,7 @@
   import { isImeKey } from './lib/keyboard.js'
   import { db, load } from './lib/db.svelte.js'
   import { route, go, PAGES, GROUPS, MORE, PRIMARY } from './lib/route.svelte.js'
-  import { ui, applyTangut, applyTheme, setReading } from './lib/ui.svelte.js'
+  import { ui, WIDE_QUERY, applyTangut, applyTheme, setReading } from './lib/ui.svelte.js'
   import { SYSTEMS, systemBaseName, systemTitle } from './lib/reading.js'
   import { toast } from './lib/clip.svelte.js'
   import { i18n, t } from './lib/i18n.svelte.js'
@@ -46,7 +46,7 @@
 
   load()
   applyTheme()
-  const initialWide = matchMedia('(min-width: 901px)').matches
+  const initialWide = matchMedia(WIDE_QUERY).matches
   /** Whether the bar is in its wide layout. @type {boolean} */
   let wide = $state(initialWide)
   // A shared link to a character shows that character on a phone too: the bare address Copy link
@@ -229,7 +229,7 @@
 
   /** Open the settings: an anchored popover on a wide screen, a sheet on a phone. */
   async function openSettings() {
-    if (matchMedia('(max-width: 900px)').matches) {
+    if (!wide) {
       settingsSheetOpen = true
       return
     }
@@ -267,7 +267,7 @@
 
   // Settings belongs to the layout it was opened in: a breakpoint change closes it.
   $effect(() => {
-    const wide = matchMedia('(min-width: 901px)')
+    const wide = matchMedia(WIDE_QUERY)
     const close = () => { if (settingsOpen || settingsSheetOpen) closeSettings(false) }
     wide.addEventListener('change', close)
     return () => wide.removeEventListener('change', close)
@@ -290,7 +290,7 @@
 
   // A menu belongs to the layout it was opened in: a breakpoint change takes it with it.
   $effect(() => {
-    const query = matchMedia('(min-width: 901px)')
+    const query = matchMedia(WIDE_QUERY)
     const sync = () => {
       resetCard()
       wide = query.matches
@@ -571,7 +571,7 @@
   .sponsor-label{line-height:1}
   @keyframes sponsor-beat{0%,70%,100%{transform:scale(1)}78%{transform:scale(1.22)}86%{transform:scale(.96)}93%{transform:scale(1.12)}}
   /* On a phone the face alone carries the sponsor. */
-  @media (max-width:900px){
+  @media (width < 901px){
     .sponsor{justify-content:center;inline-size:32px;padding:0}
     .sponsor-label{display:none}
   }
@@ -586,6 +586,8 @@
   .body.full{grid-template-columns:minmax(0,1fr)}
   .finder{min-inline-size:0;padding:var(--ui-space-3xl) var(--ui-space-4xl) 72px}
   .card{position:sticky;top:var(--topbar-h);block-size:calc(100dvh - var(--topbar-h));overflow:auto;border-inline-start:1px solid var(--ui-color-border);background:var(--ui-color-surface);overscroll-behavior:contain}
+  dialog.card{position:fixed;inset:auto 0 0;margin:0;padding:0;inline-size:100%;max-inline-size:none;block-size:min(76dvh,calc(100dvh - 96px));max-block-size:none;border:0;border-start-start-radius:var(--ui-radius-lg);border-start-end-radius:var(--ui-radius-lg);box-shadow:var(--ui-shadow-2);color:var(--ui-color-ink)}
+  dialog.card::backdrop{background:var(--ui-color-overlay);overflow:hidden;overscroll-behavior:contain}
   .fault{margin:64px auto;max-inline-size:36em;color:var(--ui-color-danger)}
   .foot{margin-top:var(--ui-space-4xl);font-size:var(--ui-text-2xs);color:var(--ui-color-ink-soft)}
   .foot a{color:inherit;text-underline-offset:2px}
@@ -620,7 +622,7 @@
     /* More is the last control on the row: its menu grows to the left so it stays on screen. */
     #nav-menu-more{inset-inline-start:auto;inset-inline-end:0}
   }
-  @media (max-width:900px){
+  @media (width < 901px){
     .shell{--topbar-h:54px}
     .top{gap:var(--ui-space-sm);padding-inline:var(--ui-space-lg)}
     .finders{display:none}
@@ -629,8 +631,6 @@
     .reading :global(.ui-select){inline-size:142px;font-size:var(--ui-text-2xs)}
     .body{grid-template-columns:minmax(0,1fr)}
     .finder{padding:var(--ui-space-xl) var(--ui-space-lg) 96px}
-    dialog.card{position:fixed;inset:auto 0 0;margin:0;padding:0;inline-size:100%;max-inline-size:none;block-size:min(76dvh,calc(100dvh - 96px));max-block-size:none;border:0;border-start-start-radius:var(--ui-radius-lg);border-start-end-radius:var(--ui-radius-lg);box-shadow:var(--ui-shadow-2);color:var(--ui-color-ink)}
-    dialog.card::backdrop{background:var(--ui-color-overlay);overflow:hidden;overscroll-behavior:contain}
     .name{display:none}
     .tabs{position:fixed;inset-inline:0;bottom:0;z-index:var(--ui-z-chrome);display:flex;gap:2px;padding:var(--ui-space-xs) var(--ui-space-sm) calc(var(--ui-space-xs) + env(safe-area-inset-bottom));background:var(--ui-color-surface);border-top:1px solid var(--ui-color-border)}
     .tabs .tab{flex:1 1 0;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:7px 3px;border:0;border-radius:var(--ui-radius-sm);color:var(--ui-color-ink-soft);background:none;text-decoration:none;font-family:inherit;font-size:var(--ui-text-xs);font-weight:var(--ui-weight-medium);white-space:nowrap;cursor:pointer}
