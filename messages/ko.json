@@ -242,6 +242,8 @@
   "card.identifier.wenhai": "문해",
   "card.identifier.mojikyo": "Mojikyo",
   "card.identifier.xxzt": "XXZT",
+  "card.identifier.pua": "Tangut Yinchuan PUA",
+  "card.identifier.seta": "티베트 확장 A PUA",
   "card.identifierSource": "출처 열기",
   "card.copyIdentifier": "{id} 복사",
   "card.spellingSeta": "확장 A PUA",

@@ -13,6 +13,36 @@ export const SETA_SOURCE = 'http://web.archive.org/web/20090202122023/http://bab
 export const setaCode = (map, script) => map.get(foldScript(script)) ?? ''
 
 /**
+ * Whether a spelling carries an unread or uncertain letter marker, so its partial script cannot
+ * stand for a complete precomposed Set A stack.
+ * @param {string} written
+ * @param {string} script
+ */
+export const isIncompleteSpelling = (written, script) => /[?[{]/.test(written) || script.includes('?')
+
+/**
+ * Distinct Set A codes for one character's complete Tibetan spellings (BabelStone glosses first,
+ * then hand-class spellings), each paired with the first spelling that carries it.
+ * @param {Map<string, string>} map folded sequence -> code
+ * @param {[string, string, [string, number][]][]} glosses BabelStone's index rows for the character
+ * @param {[string, string, number, string, ...unknown[]][]} handRows hand-class rows for the character
+ * @returns {{ code: string, script: string }[]}
+ */
+export function characterSetaCodes(map, glosses, handRows) {
+  /** @type {Map<string, string>} */
+  const seen = new Map()
+  /** @param {string} written @param {string} script */
+  const add = (written, script) => {
+    if (isIncompleteSpelling(written, script)) return
+    const code = setaCode(map, script)
+    if (code && !seen.has(code)) seen.set(code, script)
+  }
+  for (const [wylie, script] of glosses) add(wylie, script)
+  for (const row of handRows) add(row[1], row[3])
+  return [...seen].map(([code, script]) => ({ code, script }))
+}
+
+/**
  * The Set A code of every spelling in the two Tibetan sources, with the spelling that carries it.
  * @param {Map<string, string>} map folded sequence -> code
  * @param {Map<string, [string, string, [string, number][]][]>} glosses BabelStone's index

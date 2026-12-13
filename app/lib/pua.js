@@ -90,6 +90,24 @@ export function indexEncodedPua(rows) {
 }
 
 /**
+ * The PUA rows that Unicode 18.0 gives a character, grouped by that encoded character.
+ * @param {[code: string, ids: string, sources: string[], point: string][]} rows
+ * @returns {Map<string, { code: string, ids: string, sources: string[], point: string, char: string }[]>}
+ */
+export function indexEncodedPuaByChar(rows) {
+  /** @type {Map<string, { code: string, ids: string, sources: string[], point: string, char: string }[]>} */
+  const index = new Map()
+  for (const [code, ids, sources, point] of rows) {
+    const char = String.fromCodePoint(parseInt(point.slice(2), 16))
+    const item = { code, ids, sources, point, char }
+    const list = index.get(char)
+    if (list) list.push(item)
+    else index.set(char, [item])
+  }
+  return index
+}
+
+/**
  * The row a code has a Unicode 18.0 character for, or null.
  * @param {Map<string, { code: string, ids: string, sources: string[], point: string, char: string }>} index
  * @param {string} text
