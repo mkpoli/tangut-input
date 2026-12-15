@@ -2,7 +2,7 @@
 // The indexes are plain (not reactive) objects; only the load status is state.
 import { indexTibetan, foldScript } from './tibetan.js'
 import { indexTibetanSeta } from './seta.js'
-import { indexTangutPua, indexUnencodedPua, indexEncodedPua, indexPuaIds, indexPuaByCode } from './pua.js'
+import { indexTangutPua, indexUnencodedPua, indexEncodedPua, indexEncodedPuaByChar, indexPuaIds, indexPuaByCode } from './pua.js'
 import { indexIdentifiers } from './identifiers.js'
 import { englishGloss } from './gloss.js'
 import { loadCodes, loadEntries, loadStrokes, loadAttestation, loadSamples, loadSijiao, loadRhymes, loadCcamcIndex, loadTibetan, loadTibetanRhymes, loadGongRhymes, loadChineseRhymes, loadTibetanHands, loadDownes, loadLeilin, loadTangutNames, loadPartNames, loadShapeHints, loadFrequency, loadHanzi, loadSupplement, loadNewestIds, loadReadingSources, loadIdentifiers, loadTibetanSeta, loadTangutPua, loadZzz, loadWenhai, loadIdsAliases } from './data.js'
@@ -97,6 +97,7 @@ export const ix = {
   /** The same rows by their exact IDS. @type {Map<string, { code: string, ids: string, sources: string[] }>} */ puaIdsIndex: new Map(),
   /** PUA rows that Unicode 18.0 gives a character. @type {[string, string, string[], string][]} */ puaEncoded: [],
   /** The same rows by code. @type {Map<string, { code: string, ids: string, sources: string[], point: string, char: string }>} */ puaEncodedIndex: new Map(),
+  /** The same rows by their Unicode 18.0 character. @type {Map<string, { code: string, ids: string, sources: string[], point: string, char: string }[]>} */ puaEncodedByChar: new Map(),
   /** Alan Downes's English gloss by character. @type {Map<string, string>} */ downes: new Map(),
   /** The Chinese words the Tangut 類林 uses for a character. @type {Map<string, [string, number][]>} */ leilin: new Map(),
   /** Literal Hanzi glosses and whole names with their evidence. @type {import('./hanzi.js').HanziIndex} */ hanzi: { glosses: new Map(), phrases: [] },
@@ -148,6 +149,7 @@ export async function load() {
     ix.puaIdsIndex = indexPuaIds(ix.puaUnencoded)
     ix.puaEncoded = pua?.encodedInUnicode18 ?? []
     ix.puaEncodedIndex = indexEncodedPua(ix.puaEncoded)
+    ix.puaEncodedByChar = indexEncodedPuaByChar(ix.puaEncoded)
     const recorded = supplement?.characters ?? []
     ix.supplementComponents = recorded.filter(record => record.block === 'components').map(record => record.char)
     const known = new Set(entries.map(entry => entry.char))

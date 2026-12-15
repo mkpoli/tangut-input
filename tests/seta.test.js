@@ -3,7 +3,7 @@
 import { expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
-import { setaCode, indexTibetanSeta, parseSetaQuery, byTibetanSeta } from '../app/lib/seta.js'
+import { setaCode, characterSetaCodes, indexTibetanSeta, parseSetaQuery, byTibetanSeta } from '../app/lib/seta.js'
 import { foldScript } from '../app/lib/tibetan.js'
 
 const read = (name, gz = false) => {
@@ -69,4 +69,27 @@ test('the shipped sources reach 119 codes over 213 characters', () => {
   expect(new Set([...index.values()].flatMap(chars => [...chars.keys()])).size).toBe(213)
   expect(byTibetanSeta(index, 'U+F5C0')).toEqual([{ char: '𗄈', code: 'U+F5C0', script: 'ཤོ' }])
   expect(byTibetanSeta(index, 'U+F375').length).toBeGreaterThan(0)
+})
+
+test('characterSetaCodes collects distinct Set A codes across BabelStone glosses and hand rows', () => {
+  const glosses = read('tangut-tibetan.json').glosses
+  const hands = read('tangut-tibetan-hands.json').chars
+  // 𗅣 has a Set A code only in BabelStone glosses, not in hand-class spellings.
+  const onlyGloss = characterSetaCodes(map, glosses['𗅣'] ?? [], hands['𗅣']?.tibetan ?? [])
+  expect(onlyGloss.length).toBeGreaterThan(0)
+  expect(onlyGloss.every(({ code }) => /^U\+F[3-8][0-9A-F]{2}$/.test(code))).toBe(true)
+  // Duplicate codes across both sources are deduplicated, keeping the BabelStone gloss order first.
+  const deduped = characterSetaCodes(
+    map,
+    [['sho', 'ཤོ', [['Or.12380/1842', 1]]], ['dwi', 'དཝི', [['Or.12380/1842', 1]]]],
+    [['A', 'sho', 1, 'ཤོ', 'sho', 'ɕo'], ['B', 'rgi', 2, 'རྒི', 'rgi', 'rɡi']],
+  )
+  expect(deduped).toEqual([
+    { code: 'U+F5C0', script: 'ཤོ' },
+    { code: 'U+F375', script: 'རྒི' },
+  ])
+  // Incomplete glosses carrying [?] do not supply a definitive Set A code on their own,
+  // while independently attested complete spellings still do.
+  expect(characterSetaCodes(map, glosses['𗣒'] ?? [], hands['𗣒']?.tibetan ?? [])).toEqual([])
+  expect(characterSetaCodes(map, glosses['𗩨'] ?? [], hands['𗩨']?.tibetan ?? []).map(item => item.code)).toEqual(['U+F53F', 'U+F540'])
 })

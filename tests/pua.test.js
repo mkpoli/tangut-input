@@ -3,7 +3,7 @@
 import { expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
-import { parsePuaQuery, indexTangutPua, byTangutPua, indexUnencodedPua, byUnencodedPua, indexEncodedPua, byEncodedPua, tangutPuaTable, convertTangutPua, indexPuaIds, byPuaIds, indexPuaByCode, byPuaCode } from '../app/lib/pua.js'
+import { parsePuaQuery, indexTangutPua, byTangutPua, indexUnencodedPua, byUnencodedPua, indexEncodedPua, indexEncodedPuaByChar, byEncodedPua, tangutPuaTable, convertTangutPua, indexPuaIds, byPuaIds, indexPuaByCode, byPuaCode } from '../app/lib/pua.js'
 
 const pua = JSON.parse(gunzipSync(readFileSync(new URL('../app/data/tangut-pua.json.gz', import.meta.url))).toString())
 const isTangut = char => /^[\u{17000}-\u{18D7F}]$/u.test(char)
@@ -89,6 +89,16 @@ test('a code Unicode 18.0 has given a character names that row', () => {
   expect(byEncodedPua(encoded, 'U+F1025')?.char).toBe('𘴠')
   expect(byEncodedPua(encoded, 'U+F00CF')).toBeNull()
   expect(byEncodedPua(encoded, 'U+17000')).toBeNull()
+})
+
+test('indexEncodedPuaByChar maps each Unicode 18.0 character back to its former PUA code', () => {
+  const byChar = indexEncodedPuaByChar(pua.encodedInUnicode18)
+  expect(byChar.size).toBe(16)
+  expect(byChar.get('𘟸')).toEqual([
+    { code: 'U+F05C1', ids: '⿱𘣍⿲𘠮𘤕𘦡', sources: ['XXWCD vol. 5 p. 79', 'Classic of Filial Piety 6A and 7A'], point: 'U+187F8', char: '𘟸' },
+  ])
+  expect(byChar.get('𘴌')?.map(item => item.code)).toEqual(['U+F00FE'])
+  expect(byChar.get('𗀀')).toBeUndefined()
 })
 
 test('the conversion table lists every code with its character or its gap', () => {

@@ -10,7 +10,7 @@
   import { route, link } from '../lib/route.svelte.js'
   import { ui, put, choose } from '../lib/ui.svelte.js'
   import { copy } from '../lib/clip.svelte.js'
-  import { puaCharacter } from '../lib/pua.js'
+  import { puaCharacter, PUA_SOURCE } from '../lib/pua.js'
   import { SYSTEMS, systemName, systemTitle } from '../lib/reading.js'
   import { derivedDescriptions } from '../lib/variants.js'
   import { byDescription } from '../lib/search.js'
@@ -30,7 +30,7 @@
   import { tibetanShown, tibetanWhere } from '../lib/tibetan.js'
   import { hasCardReadings } from '../lib/card-readings.js'
   import { bookTitle } from '../lib/books.js'
-  import { setaCode } from '../lib/seta.js'
+  import { setaCode, characterSetaCodes, isIncompleteSpelling, SETA_SOURCE } from '../lib/seta.js'
   import { identifierGroups, editionName } from '../lib/identifiers.js'
   import { chainsOf, memberChars } from '../lib/wenhai.js'
 
@@ -65,6 +65,7 @@
   const codes = $derived(ready && char ? ix.codes.get(char) ?? [] : [])
   const identifiers = $derived(ready && char ? identifierGroups(ix.identifiers.get(char) ?? []) : [])
   const pua = $derived(ready && char ? ix.pua.get(char) ?? [] : [])
+  const encodedPua = $derived(ready && char ? ix.puaEncodedByChar.get(char) ?? [] : [])
   const strokes = $derived(ready && char ? entry?.total_strokes ?? ix.strokes.get(char) : undefined)
   const meanings = $derived(entry?.definitions ?? {})
   const downes = $derived(ready && char ? ix.downes.get(char) : undefined)
@@ -101,6 +102,7 @@
   // Tibetan and Sanskrit spellings from a study known only through a repost: see the sources page.
   const hands = $derived(ready && char ? ix.tibetanHands[char] : undefined)
   const tibetanGlosses = $derived(ready && char ? ix.tibetan.get(char) ?? [] : [])
+  const setaCodes = $derived(ready && char ? characterSetaCodes(ix.seta, tibetanGlosses, hands?.tibetan ?? []) : [])
   const toneName = $derived(
     rhyme?.[1] === 1 ? 'card.tone.level'
       : rhyme?.[1] === 2 ? 'card.tone.rising'
@@ -315,7 +317,7 @@
       <button class="ui-button" data-size="sm" type="button" onclick={() => copy(address, t('card.link'))}><Icon name="link" size={14}/>{t('card.copyLink')}</button>
     </div>
 
-    {#if identifiers.length}
+    {#if identifiers.length || encodedPua.length || setaCodes.length}
       <section class="identifiers">
         <h3 class="ui-label">{t('card.identifiers')}</h3>
         <dl>
@@ -332,6 +334,28 @@
               {/each}
             </dd>
           {/each}
+          {#if encodedPua.length}
+            <dt>
+              <a href={PUA_SOURCE} target="_blank" rel="noopener noreferrer" title={t('card.identifierSource')}>{t('card.identifier.pua')}</a>
+            </dt>
+            <dd>
+              {#each encodedPua as item (item.code)}
+                <button class="identifier ui-mono" type="button" title={t('card.copyIdentifier', { id: item.code })} onclick={() => copy(item.code, item.code)}>{item.code}</button>
+              {/each}
+            </dd>
+          {/if}
+          {#if setaCodes.length}
+            <dt>
+              <a href={SETA_SOURCE} target="_blank" rel="noopener noreferrer" title={t('card.identifierSource')}>{t('card.identifier.seta')}</a>
+            </dt>
+            <dd>
+              {#each setaCodes as { code, script } (code)}
+                <button class="identifier ui-mono" type="button" title={`${tibetanShown(script)} · ${t('card.copyIdentifier', { id: code })}`} onclick={() => copy(code, code)}>
+                  <span class="identifier-script" lang="bo">{tibetanShown(script)}</span> {code}
+                </button>
+              {/each}
+            </dd>
+          {/if}
         </dl>
       </section>
     {/if}
@@ -441,11 +465,12 @@
           {/each}
         {/if}
         {#if pua.length}
-          <p class="ui-hint">{t('card.puaVariants')} <span class="ui-count">{pua.length}</span></p>
-          <div class="ui-tiles" style:--ui-tile-size="48px">
+          <p class="ui-hint pua-variants-head"><a href={PUA_SOURCE} target="_blank" rel="noopener noreferrer" title={t('card.identifierSource')}>{t('card.identifier.pua')}</a> <span class="ui-count">{pua.length}</span></p>
+          <div class="ui-tiles" style:--ui-tile-size="64px">
             {#each pua as [code, ids, sources] (code + ids)}
               <button class="ui-tile pua-tile" type="button" title={`${code} · ${ids}${sources.length ? ` · ${sources.join(' · ')}` : ''}`} aria-label={`${t('find.openVariant')} · ${code}`} onclick={() => { focusPua = true; choose(puaCharacter(code)) }}>
                 <span class="pua-tile-glyph" lang="txg" aria-hidden="true">{puaCharacter(code)}</span>
+                <span class="ui-tile-note ui-mono">{code}</span>
               </button>
             {/each}
           </div>
@@ -560,10 +585,14 @@
                       <a class="source-label ui-hint" href="https://www.babelstone.co.uk/Tangut/TangutTibetanIndex.html" target="_blank" rel="noopener noreferrer">{t('card.transcriptionTibetan')}<span aria-hidden="true">↗</span></a>
                       <div class="tibetan-glosses">
                         {#each tibetanGlosses as [wylie, script, where], i (i)}
+                          {@const code = isIncompleteSpelling(wylie, script) ? '' : setaCode(ix.seta, script)}
                           <span class="tibetan-gloss">
                             <span lang="bo" class="tibetan-script">{tibetanShown(script)}</span>
                             <span class="ui-mono wylie">{wylie}</span>
                             <span class="ui-hint">{tibetanWhere(where)}</span>
+                            {#if code}
+                              <button class="identifier ui-mono gloss-seta" type="button" title={`${t('card.spellingSeta')} · ${t('card.copyIdentifier', { id: code })}`} onclick={() => copy(code, code)}>{code}</button>
+                            {/if}
                           </span>
                         {/each}
                         <span class="source-note ui-hint">{t('card.transcriptionTibetanNote')}</span>
@@ -820,15 +849,19 @@
   .inline{padding:0 3px;border:0;border-radius:var(--ui-radius-xs);background:none;color:inherit;font-size:17px;vertical-align:-2px}
   .inline:hover{background:var(--ui-color-surface-hover)}
   .use{display:flex;flex-wrap:wrap;gap:var(--ui-space-xs);padding-bottom:var(--ui-space-xl)}
-  .pua-tile{content-visibility:auto;contain-intrinsic-size:48px 48px}
+  .pua-variants-head a{color:inherit;text-underline-offset:2px}
+  .pua-tile{content-visibility:auto;contain-intrinsic-size:64px 68px}
   .pua-tile .pua-tile-glyph{font-family:'Tangut PUA',var(--tg-font);font-size:30px;line-height:1}
+  .pua-tile .ui-tile-note{font-size:var(--ui-text-2xs)}
   .pua-record:focus-visible{outline:2px solid var(--ui-color-focus);outline-offset:-2px}
   .identifiers dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:var(--ui-space-2xs) var(--ui-space-lg);margin:0}
   .identifiers dt{display:flex;align-items:baseline;gap:var(--ui-space-2xs);color:var(--ui-color-ink-muted);font-size:var(--ui-text-2xs);white-space:nowrap}
   .identifiers dt a{display:inline-flex;align-items:center;gap:1px;color:inherit;text-underline-offset:2px}
   .identifiers dd{display:flex;flex-wrap:wrap;gap:var(--ui-space-2xs);margin:0;min-inline-size:0}
-  .identifier{padding:1px 6px;border:1px solid var(--ui-color-border);border-radius:var(--ui-radius-xs);background:var(--ui-color-surface-sunken);color:var(--ui-color-ink);font:inherit;font-size:var(--ui-text-xs);line-height:1.6;cursor:pointer}
+  .identifier{padding:1px 6px;border:1px solid var(--ui-color-border);border-radius:var(--ui-radius-xs);background:var(--ui-color-surface-sunken);color:var(--ui-color-ink);font-family:var(--ui-font-mono);font-size:var(--ui-text-xs);line-height:1.6;cursor:pointer}
   .identifier:hover{border-color:var(--ui-color-border-strong);background:var(--ui-color-surface-hover)}
+  .identifier-script{font-family:'Noto Serif Tibetan','Noto Sans Tibetan',Kailasa,'Microsoft Himalaya','Jomolhari',serif}
+  .gloss-seta{font-size:var(--ui-text-2xs);line-height:1.4}
   .faces-head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--ui-space-sm)}
   .record section > .ui-label,.faces-head .ui-label{display:flex;align-items:center;gap:var(--ui-space-2xs)}
   .more a{display:inline-flex;align-items:center;gap:3px}

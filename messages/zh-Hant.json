@@ -242,6 +242,8 @@
   "card.identifier.wenhai": "文海",
   "card.identifier.mojikyo": "文字鏡",
   "card.identifier.xxzt": "XXZT",
+  "card.identifier.pua": "西夏文Yinchuan PUA",
+  "card.identifier.seta": "藏文擴充集A PUA",
   "card.identifierSource": "開啟來源",
   "card.copyIdentifier": "複製 {id}",
   "card.spellingSeta": "擴充集A PUA",

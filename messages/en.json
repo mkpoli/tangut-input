@@ -242,6 +242,8 @@
   "card.identifier.wenhai": "Wenhai 文海",
   "card.identifier.mojikyo": "Mojikyo",
   "card.identifier.xxzt": "XXZT",
+  "card.identifier.pua": "Tangut Yinchuan PUA",
+  "card.identifier.seta": "Tibetan Set A PUA",
   "card.identifierSource": "Open the source",
   "card.copyIdentifier": "Copy {id}",
   "card.spellingSeta": "Set A PUA",
