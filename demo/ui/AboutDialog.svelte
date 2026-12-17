@@ -3,8 +3,10 @@
   import { INSPIRED, SOURCES } from '../lib/credits.js'
   import { EXAMPLE_SOURCES } from '../lib/example-sources.js'
   import Dialog from './Dialog.svelte'
-  /** @type {{ open: boolean, t: (key: string, params?: Record<string, string | number>) => string }} */
-  let { open = $bindable(false), t } = $props()
+  /** @type {{ open: boolean, locale?: string, t: (key: string, params?: Record<string, string | number>) => string }} */
+  let { open = $bindable(false), locale = 'en', t } = $props()
+  const ATLAS_LOCALES = new Set(['en', 'ja', 'zh-Hans', 'zh-Hant', 'ko', 'vi'])
+  const communityUrl = $derived(`https://glyphatlas.org/${ATLAS_LOCALES.has(locale) ? locale : 'en'}/contact`)
 </script>
 
 {#snippet list(/** @type {import('../lib/credits.js').Credit[]} */ items, /** @type {(key: string) => string} */ label)}
@@ -21,7 +23,7 @@
 <Dialog bind:open title={t('app.about.title')} closeLabel={t('app.close')} wide>
   <div class="about">
     <p class="lead">{t('app.about.lead')}</p>
-    <p class="links"><a href="https://github.com/mkpoli/ids-input" target="_blank" rel="noreferrer">ids-input</a> · <a href="https://github.com/mkpoli/han-compose" target="_blank" rel="noreferrer">han-compose</a> · <a href="https://mkpo.li" rel="me">mkpoli</a> · <a href="./compare.html">{t('app.compare')}</a> · <a href="./engines.html">{t('app.engines')}</a></p>
+    <p class="links"><a href="https://github.com/mkpoli/ids-input" target="_blank" rel="noreferrer">ids-input</a> · <a href="https://github.com/mkpoli/han-compose" target="_blank" rel="noreferrer">han-compose</a> · <a href="https://mkpo.li" rel="me">mkpoli</a> · <a href={communityUrl} target="_blank" rel="noreferrer">集字淵藪｜Glyphotheca</a> · <a href="./compare.html">{t('app.compare')}</a> · <a href="./engines.html">{t('app.engines')}</a></p>
     <h3>{t('app.about.licenses')}</h3>
     <p><a href="https://github.com/mkpoli/ids-input/blob/main/LICENSE" rel="license">{t('app.about.codeLicense')}</a></p>
     <p>{t('app.about.dataLicense')} <a href="https://github.com/mkpoli/ids-input/blob/main/data/README.md">{t('app.about.sources')}</a></p>

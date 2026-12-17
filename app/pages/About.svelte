@@ -1,9 +1,11 @@
 <script>
   // Where every record on the site comes from, and how each finder treats it.
   import { db } from '../lib/db.svelte.js'
-  import { t } from '../lib/i18n.svelte.js'
+  import { i18n, t } from '../lib/i18n.svelte.js'
   import Icon from '../ui/Icon.svelte'
   const corpus = $derived(db.attestation?.corpus)
+  const ATLAS_LOCALES = new Set(['en', 'ja', 'zh-Hans', 'zh-Hant', 'ko', 'vi'])
+  const communityUrl = $derived(`https://glyphatlas.org/${ATLAS_LOCALES.has(i18n.locale) ? i18n.locale : 'en'}/contact`)
 </script>
 
 <article class="ui-page about" data-width="narrow">
@@ -109,6 +111,7 @@
   <footer class="about-foot ui-hint">
     {t('about.code')} <a href="https://github.com/mkpoli/tangut-input">github.com/mkpoli/tangut-input</a>.
     {@html t('about.footer')}
+    · <a href={communityUrl} target="_blank" rel="noreferrer">集字淵藪｜Glyphotheca</a>
   </footer>
 </article>
 
