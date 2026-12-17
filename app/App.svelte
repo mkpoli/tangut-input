@@ -9,6 +9,8 @@
   import { SYSTEMS, systemBaseName, systemTitle } from './lib/reading.js'
   import { toast } from './lib/clip.svelte.js'
   import { i18n, t } from './lib/i18n.svelte.js'
+  const ATLAS_LOCALES = new Set(['en', 'ja', 'zh-Hans', 'zh-Hant', 'ko', 'vi'])
+  const communityUrl = $derived(`https://glyphatlas.org/${ATLAS_LOCALES.has(i18n.locale) ? i18n.locale : 'en'}/contact`)
   import { applySeo } from './lib/seo.js'
   import Writing from './ui/Writing.svelte'
   import SettingsRows from './ui/SettingsRows.svelte'
@@ -458,6 +460,7 @@
             †
             <a href="/about" title={t('nav.sources.hint')} onclick={event => nav(event, 'about')}>{t('nav.sources')}</a>
             <a href="/dataset/" title={t('nav.dataset.hint')}>{t('nav.dataset')}</a>
+            <a href={communityUrl} target="_blank" rel="noreferrer">集字淵藪｜Glyphotheca</a>
           </footer>
         {/if}
       </main>
