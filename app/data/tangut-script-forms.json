@@ -1,6 +1,6 @@
 {
   "format": "tangut-script-forms/1",
-  "built": "2026-11-17",
+  "built": "2026-12-18",
   "sources": [
     {
       "id": "shouling",
@@ -10,42 +10,42 @@
       "book": "夏漢字典",
       "edition": "1997, front plate; 2008 edition p. 90",
       "licence": "No licence stated",
-      "note": "The plate arranges the sixteen characters under the Chinese translation 大白高國 / 護城聖德 / 至懿皇帝 / 壽陵誌文. The forms are a modern tracing of the broken 碑額, not the stone itself."
+      "note": "The plate sets the sixteen characters in Tangut word order, which differs from the Chinese translation 大白高國護城聖德至懿皇帝壽陵誌文. The forms are a modern tracing of the broken 碑額, not the stone itself."
     }
   ],
   "forms": [
-    {
-      "char": "𘜶",
-      "script": "seal",
-      "source": "shouling",
-      "image": "/seal/shouling/18736.png",
-      "position": 0,
-      "width": 345,
-      "height": 359
-    },
     {
       "char": "𗴂",
       "script": "seal",
       "source": "shouling",
       "image": "/seal/shouling/17D02.png",
-      "position": 1,
-      "width": 324,
-      "height": 338
+      "position": 0,
+      "width": 345,
+      "height": 359
     },
     {
       "char": "𗹭",
       "script": "seal",
       "source": "shouling",
       "image": "/seal/shouling/17E6D.png",
-      "position": 2,
-      "width": 325,
-      "height": 352
+      "position": 1,
+      "width": 324,
+      "height": 338
     },
     {
       "char": "𗂧",
       "script": "seal",
       "source": "shouling",
       "image": "/seal/shouling/170A7.png",
+      "position": 2,
+      "width": 325,
+      "height": 352
+    },
+    {
+      "char": "𘜶",
+      "script": "seal",
+      "source": "shouling",
+      "image": "/seal/shouling/18736.png",
       "position": 3,
       "width": 325,
       "height": 374
