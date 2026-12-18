@@ -20,7 +20,7 @@ test('every recorded form points at a crop and a stated source', () => {
   }
 })
 
-test('the sixteen forms are distinct characters in the plate order', () => {
+test('the sixteen forms are distinct characters in Tangut word order', () => {
   expect(new Set(FORMS.forms.map(form => form.char)).size).toBe(16)
   expect(FORMS.forms.map(form => form.position)).toEqual([...Array(16).keys()])
   expect(FORMS.forms.map(form => form.char).join('')).toBe('𗴂𗹭𗂧𘜶𗓑𗍁𗼈𗣼𗫡𗤓𘓺𘋨𘗽𗳇𘋼𘝞')

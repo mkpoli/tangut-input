@@ -13,7 +13,7 @@ text, whose word order differs from the Chinese: the first column reads 𗴂𗹭
 | 1 (rightmost) | 𗴂 𗹭 𗂧 𘜶 | 大白高國 |
 | 2 | 𗓑 𗍁 𗼈 𗣼 | 護城聖德 |
 | 3 | 𗫡 𗤓 𘓺 𘋨 | 至懿皇帝 |
-| 4 (leftmost) | 𘗽 𗳇 𘋼 𘝞 | 壽陵誌銘 |
+| 4 (leftmost) | 𘗽 𗳇 𘋼 𘝞 | 壽陵志文 |
 
 The book states no licence. The sixteen crops in `app/public/seal/shouling/` are quoted for
 identifying the characters; they are a modern tracing of the broken 碑額, not a facsimile of the
