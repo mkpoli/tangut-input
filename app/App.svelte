@@ -461,6 +461,7 @@
             <a href="/about" title={t('nav.sources.hint')} onclick={event => nav(event, 'about')}>{t('nav.sources')}</a>
             <a href="/dataset/" title={t('nav.dataset.hint')}>{t('nav.dataset')}</a>
             <a href={communityUrl} target="_blank" rel="noreferrer">集字淵藪｜Glyphotheca</a>
+            <a href="#feedback" data-feedback-open data-feedback-label>Feedback</a>
           </footer>
         {/if}
       </main>
