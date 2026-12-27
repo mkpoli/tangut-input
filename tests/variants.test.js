@@ -104,6 +104,8 @@ test('the recorded data gives the stated variants and the possible ones', () => 
   expect(VARIANTS.surrounding.length).toBe(4)
   const places = componentPositions(entries)
   expect(Object.keys(places.get('𘡍'))).toEqual(['top'])
+  expect(Object.keys(places.get('𘡊'))[0]).toBe('top')
+  expect(Object.keys(places.get('𘠛'))[0]).toBe('top')
   expect(Object.keys(places.get('𘠠'))[0]).toBe('left')
   expect(Object.keys(places.get('𘠟'))[0]).toBe('right')
   for (const [form, base] of [...VARIANTS.variants, ...VARIANTS.partial]) {
