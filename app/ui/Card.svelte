@@ -21,6 +21,7 @@
   import Ids from './Ids.svelte'
   import { scriptForms } from '../lib/script-forms.js'
   import { ritualWords, RITUAL_SOURCES } from '../lib/ritual-words.js'
+  import { comparisonsForChar, comparisonSource } from '../lib/comparisons.js'
   import Attest from './Attest.svelte'
   import { loadWenhaiComposition } from '../lib/data.js'
   import Peek from './Peek.svelte'
@@ -73,6 +74,7 @@
   const variants = $derived(ready && char ? ix.variants.get(char) : undefined)
   const forms = $derived(char ? scriptForms(char) : [])
   const ritual = $derived(char ? ritualWords(char) : [])
+  const comparisons = $derived(char ? comparisonsForChar(char) : [])
   // The same substitution the possible pairs use, written out where no character carries it.
   const derivedForms = $derived(ready && entry?.composition ? derivedDescriptions(entry, ix.byDescription) : [])
   // The group the character stands in, when a pair list would hide part of it: a chain of stated
@@ -614,6 +616,53 @@
       </section>
     {/if}
 
+    {#if comparisons.length}
+      <section class="comparisons">
+        <h3 class="ui-label"><Icon name="book" size={15}/>{t('card.comparisons')}</h3>
+        <ul class="comp-list">
+          {#each comparisons as item (item.id)}
+            {@const src = comparisonSource(item.source)}
+            <li>
+              <div class="comp-head">
+                <span class="ui-tag">{t(`gyalrongic.comp.short.${item.group}`)}</span>
+                <strong lang="zh-Hant">{item.headZh}</strong>
+                {#if item.route}<span class="ui-tag comp-route">{t(`gyalrongic.comp.route.${item.route}`)}</span>{/if}
+              </div>
+              <div class="comp-forms">
+                {#if item.tibetan}
+                  <span class="comp-form">
+                    <span class="tibetan-script" lang="bo">{item.tibetan}</span>
+                    {#if item.wylie}<span class="ui-mono">{item.wylie}</span>{/if}
+                  </span>
+                {/if}
+                {#if item.sanskrit}
+                  <span class="comp-form">
+                    <span lang="sa">{item.sanskrit}</span>
+                    {#if item.iast}<span class="ui-mono">{item.iast}</span>{/if}
+                  </span>
+                {/if}
+                {#if item.hanGloss}
+                  <span class="ui-hint" lang="zh-Hant">{item.hanGloss}</span>
+                {/if}
+                {#if item.recon}
+                  <span class="ui-mono ui-hint">{item.recon}</span>
+                {/if}
+              </div>
+              <p class="ui-hint comp-cite">
+                {#if src}
+                  <a href={src.url} target="_blank" rel="noopener noreferrer">{item.locator}</a>
+                {:else}
+                  {item.locator}
+                {/if}
+                {' · '}{item.note}
+              </p>
+            </li>
+          {/each}
+        </ul>
+        <p class="more"><a href={link('gyalrongic') + '#comparisons'}><Icon name="arrow" size={13}/>{t('card.comparisonsAll')}</a></p>
+      </section>
+    {/if}
+
     {#if wenhaiHeads.length}
       <section class="wenhai-chains">
         <h3 class="ui-label"><Icon name="fanqie" size={15}/>{t('card.wenhaiChains')}
@@ -938,6 +987,15 @@
   .ritual .ui-tile[aria-current='true']{background:var(--ui-color-accent-soft)}
   .rel :global(.ui-script){font-size:26px}
   .more{font-size:var(--ui-text-xs)}
+  .comp-list{display:grid;gap:var(--ui-space-xs);margin:0;padding:0;list-style:none}
+  .comp-list li{display:grid;gap:2px;padding-block:var(--ui-space-2xs);border-top:1px solid var(--ui-color-border)}
+  .comp-list li:first-child{border-top:none;padding-top:0}
+  .comp-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--ui-space-xs);font-size:var(--ui-text-xs)}
+  .comp-route{border-color:var(--ui-color-accent);color:var(--ui-color-accent-ink,var(--ui-color-ink))}
+  .comp-forms{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--ui-space-xs) var(--ui-space-md);font-size:var(--ui-text-sm)}
+  .comp-form{display:inline-flex;align-items:baseline;gap:var(--ui-space-xs)}
+  .comp-cite{margin:0;font-size:var(--ui-text-2xs)}
+  .comp-cite a{color:var(--ui-color-ink-soft);text-underline-offset:2px}
   .wenhai-chains .ui-label{display:flex;align-items:center;gap:var(--ui-space-2xs)}
   .chain-all{margin-inline-start:auto;font-size:var(--ui-text-2xs);font-weight:var(--ui-weight-regular);letter-spacing:0;text-transform:none}
   .chain-table{border-collapse:collapse;inline-size:100%;font-size:var(--ui-text-xs)}
